@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SIGETRAN - Sistema interno de licenciamento e gestão de rotas da Direcção Provincial dos Transportes e Comunicações de Cabo Delgado.">
+    <meta name="theme-color" content="#2b1409">
+
+    <title>SIGETRAN | DPTC Cabo Delgado</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="images/emblema-96.png">
+
+    <!-- Tipo de letra guardado no próprio servidor: funciona sem Internet -->
+    <link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin.woff2" crossorigin>
+    <!-- Fotografia de fundo: versão leve para telemóvel e versão maior para ecrãs largos -->
+    <link rel="preload" as="image" href="images/banner-720.webp" media="(max-width: 768px)" fetchpriority="high">
+    <link rel="preload" as="image" href="images/banner-1200.webp" media="(min-width: 769px)" fetchpriority="high">
+
+    <link rel="stylesheet" href="style.css?v=2.3">
+</head>
+
+<body class="ent-body">
+    <a class="skip-link" href="#loginUsername">Saltar para o início de sessão</a>
+
+    <!-- Fotografia de fundo, desfocada e escurecida -->
+    <div class="ent-fundo" aria-hidden="true"></div>
+
+    <!-- Acessibilidade: tamanho do texto e contraste -->
+    <div class="ent-acess" role="group" aria-label="Acessibilidade">
+        <button type="button" id="btnFonteMenos" aria-label="Diminuir tamanho do texto">A−</button>
+        <button type="button" id="btnFonteMais" aria-label="Aumentar tamanho do texto">A+</button>
+        <button type="button" id="btnContraste" aria-label="Alternar alto contraste" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></svg>
+        </button>
+    </div>
+
+    <main class="ent-main">
+        <section class="ent-cartao" aria-label="Acesso ao SIGETRAN">
+
+            <!-- =====================================================
+                 LADO ESQUERDO: IDENTIDADE E SERVIÇOS
+            ====================================================== -->
+            <div class="ent-marca">
+                <img src="images/emblema-192.png" alt="Emblema da República de Moçambique" class="ent-emblema" width="96" height="96" decoding="async">
+                <h1 class="ent-nome">SIGETRAN</h1>
+                <p class="ent-sub">Sistema de Emissão de Licenças e Gestão de Rotas de Transporte</p>
+                <span class="ent-linha" aria-hidden="true"></span>
+
+                <h2 class="ent-kicker" id="servicosTitulo">Serviços disponíveis</h2>
+                <ul class="ent-servicos" aria-labelledby="servicosTitulo">
+                    <li><b>01</b><span>Registo de transportadores e documentos</span></li>
+                    <li><b>02</b><span>Registo de viaturas e rotas</span></li>
+                    <li><b>03</b><span>Emissão de licenças (4 tipos) e aviso ao transportador</span></li>
+                    <li><b>04</b><span>Relatórios em PDF para a Direcção</span></li>
+                </ul>
+                <button type="button" class="ent-vermais" data-info="servicos">Ver detalhes dos serviços <span aria-hidden="true">→</span></button>
+            </div>
+
+            <!-- =====================================================
+                 LADO DIREITO: INÍCIO DE SESSÃO (IDs usados pelo auth.js)
+            ====================================================== -->
+            <div class="ent-form">
+                <h2 class="ent-titulo" id="loginTitulo">Bem-vindo</h2>
+                <p class="ent-ajuda">Acesso reservado ao pessoal da DPTC de Cabo Delgado</p>
+
+                <!-- Aparece apenas se já existir uma sessão válida -->
+                <div class="session-resume" id="sessaoAtiva" hidden>
+                    <span>Sessão ativa como <strong id="sessaoNome"></strong></span>
+                    <div class="session-resume-actions">
+                        <button type="button" class="sr-go" id="btnContinuarSessao">Continuar</button>
+                        <button type="button" class="sr-out" id="btnTrocarConta">Trocar de conta</button>
+                    </div>
+                </div>
+
+                <form id="loginForm" autocomplete="on" novalidate>
+                    <label class="ent-rotulo" for="loginUsername">E-mail ou nome de utilizador</label>
+                    <div class="ent-campo">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <input type="text" id="loginUsername" name="username" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex.: funcionario@dptc.gov.mz">
+                    </div>
+
+                    <label class="ent-rotulo" for="loginPassword">Palavra-passe</label>
+                    <div class="ent-campo">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <input type="password" id="loginPassword" name="password" required autocomplete="current-password" placeholder="A sua palavra-passe">
+                        <button type="button" class="ent-olho" id="btnVerPassword" aria-label="Mostrar palavra-passe" aria-pressed="false">
+                            <svg class="eye-on" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg class="eye-off" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="caps-aviso" id="capsAviso" role="status" hidden>Caps Lock está ligado</div>
+
+                    <div class="ent-opcoes">
+                        <label><input type="checkbox" id="rememberMe"> Lembrar-me</label>
+                        <button type="button" class="ent-link" data-abrir="recover">Esqueceu a palavra-passe?</button>
+                    </div>
+
+                    <div id="loginError" class="message-box error" role="alert" aria-live="assertive" hidden></div>
+
+                    <button type="submit" id="loginButton" class="ent-botao">
+                        <span class="btn-label">Iniciar sessão</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </button>
+                </form>
+
+                <p class="ent-nota">Contas criadas pelo Administrador · Sessão expira em 8&nbsp;h</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="ent-rodape">
+        © <span id="anoRodape">2026</span> Direcção Provincial dos Transportes e Comunicações de Cabo Delgado · SIGETRAN v2.3 · Uso exclusivo do pessoal autorizado
+    </footer>
+
+    <!-- =====================================================
+         RECUPERAÇÃO DA PALAVRA-PASSE
+    ====================================================== -->
+    <div id="authModal" class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="recoverTitle" hidden>
+        <div class="modal-content">
+            <button type="button" class="close-modal" data-fechar aria-label="Fechar formulário">&times;</button>
+            <form id="recoverForm" class="modal-form" autocomplete="off" novalidate hidden>
+                <span class="form-eyebrow">RECUPERAR ACESSO</span>
+                <h2 id="recoverTitle">Recuperar palavra-passe</h2>
+                <p id="recoverIntro">Indique o e-mail da sua conta. Enviaremos um código de 6 dígitos para definir uma nova palavra-passe.</p>
+                <div class="form-field">
+                    <label for="recEmail">E-mail</label>
+                    <input type="email" id="recEmail" name="email" placeholder="exemplo@email.com" required autocomplete="email" inputmode="email">
+                </div>
+                <div id="recoverStep2" hidden>
+                    <div class="form-field">
+                        <label for="recCodigo">Código recebido por e-mail</label>
+                        <input type="text" id="recCodigo" name="codigo" placeholder="000000" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code">
+                    </div>
+                    <div class="form-field">
+                        <label for="recPassword">Nova palavra-passe</label>
+                        <input type="password" id="recPassword" name="password" placeholder="Mínimo de 8 caracteres" minlength="8" autocomplete="new-password">
+                    </div>
+                    <div class="form-field">
+                        <label for="recPassword2">Confirmar nova palavra-passe</label>
+                        <input type="password" id="recPassword2" name="password2" placeholder="Repita a palavra-passe" minlength="8" autocomplete="new-password">
+                        <span class="pw-hint pw-match" id="recMatch" aria-live="polite"></span>
+                    </div>
+                </div>
+                <div id="recoverMessage" class="message-box" role="alert" aria-live="polite" hidden></div>
+                <button type="submit" id="recoverButton" class="btn btn-primary btn-block">Enviar código</button>
+                <p class="form-bottom-text"><a href="#loginTitulo" data-fechar>Voltar ao início de sessão</a></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- BALÃO COM OS DETALHES DOS SERVIÇOS -->
+    <div id="infoModal" class="balao-overlay" hidden>
+        <div class="balao" id="balao" role="dialog" aria-modal="true" aria-labelledby="balaoTitulo" tabindex="-1">
+            <div class="balao-head">
+                <span class="balao-ico" id="balaoIco" aria-hidden="true"></span>
+                <div>
+                    <span class="balao-kicker" id="balaoKicker"></span>
+                    <h2 id="balaoTitulo"></h2>
+                    <p id="balaoSub"></p>
+                </div>
+                <button type="button" class="balao-x" id="balaoFechar" aria-label="Fechar">&times;</button>
+            </div>
+            <div class="balao-body" id="balaoCorpo"></div>
+            <div class="balao-foot" id="balaoRodape"></div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="voltar.js?v=2.3"></script>
+    <script src="auth.js?v=2.3"></script>
+    <script>
+    (() => {
+        "use strict";
+        const $ = (id) => document.getElementById(id);
+        const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
+        const ler = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+
+        /* ---------- Palavra-passe: mostrar/ocultar e Caps Lock ---------- */
+        const pass = $("loginPassword");
+        $("btnVerPassword").addEventListener("click", (e) => {
+            const ver = pass.type === "password";
+            pass.type = ver ? "text" : "password";
+            e.currentTarget.setAttribute("aria-pressed", String(ver));
+            e.currentTarget.setAttribute("aria-label", ver ? "Ocultar palavra-passe" : "Mostrar palavra-passe");
+            pass.focus();
+        });
+        const caps = (e) => { $("capsAviso").hidden = !(e.getModifierState && e.getModifierState("CapsLock")); };
+        pass.addEventListener("keydown", caps);
+        pass.addEventListener("keyup", caps);
+        pass.addEventListener("blur", () => { $("capsAviso").hidden = true; });
+
+        /* ---------- Lembrar utilizador ---------- */
+        const user = $("loginUsername");
+        const lembrado = ler("sigetran_lembrar_utilizador");
+        if (lembrado) { user.value = lembrado; $("rememberMe").checked = true; }
+        $("loginForm").addEventListener("submit", () => {
+            if ($("rememberMe").checked) guardar("sigetran_lembrar_utilizador", user.value.trim());
+            else { try { localStorage.removeItem("sigetran_lembrar_utilizador"); } catch (_) {} }
+        });
+
+        /* ---------- Sessão já iniciada ---------- */
+        const auth = window.SIGETRAN_AUTH;
+        const sessao = auth && auth.obterSessao();
+        if (sessao) {
+            $("sessaoNome").textContent = sessao.nome || sessao.email;
+            $("sessaoAtiva").hidden = false;
+            $("btnContinuarSessao").addEventListener("click", () => auth.abrirAplicacao(sessao));
+            $("btnTrocarConta").addEventListener("click", () => { auth.terminarSessao(); location.reload(); });
+        }
+
+        /* ---------- Balão com os detalhes dos serviços ---------- */
+        const SVG = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+        const IC = {
+            file: SVG('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/>'),
+            route: SVG('<circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h7a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7"/>'),
+            chart: SVG('<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>'),
+            mail: SVG('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>'),
+            user: SVG('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>')
+        };
+        const item = (ico, titulo, texto) => `<div class="balao-item"><span class="bi-ico">${IC[ico]}</span><div><strong>${titulo}</strong><p>${texto}</p></div></div>`;
+        const btn = (rotulo, attrs, sec) => `<button type="button" class="balao-btn${sec ? " sec" : ""}" ${attrs}>${rotulo}</button>`;
+        const BALOES = {
+            servicos: () => ({
+                ico: "file", kicker: "O QUE O SISTEMA FAZ", titulo: "Serviços disponíveis", sub: "Uso interno da DPTC de Cabo Delgado",
+                corpo: item("user", "01 · Transportadores e documentos", "Ficha electrónica de cada transportador, com os documentos exigidos pela DPTC (B.I. ou Alvará, Livrete e Título de Registo de Propriedade, Inspecção, Apólice de Seguro e NUIT) e os contactos das três operadoras.")
+                    + item("route", "02 · Viaturas e rotas", "Viaturas com a inspecção e o seguro; rotas da província com a distância, a ocupação e o limite de viaturas de cada uma.")
+                    + item("file", "03 · Licenças", "Emissão das quatro licenças da DPTC: Transporte de Passageiros, Transporte de Cargas, Autorização de Trabalhadores e Transporte Ocasional. O número oficial e a validade são calculados pelo sistema; a renovação mantém o mesmo número.")
+                    + item("mail", "Aviso ao transportador", "E-mail automático quando a licença está disponível para levantamento, a expirar ou expirada.")
+                    + item("chart", "04 · Relatórios", "Relatório geral, listagens em PDF com o cabeçalho da DPTC e exportação das licenças para Excel.")
+                    + `<span class="balao-sub">Validade de cada licença</span><div class="balao-chips"><span class="balao-chip">Passageiros <b>1 ano</b></span><span class="balao-chip">Cargas <b>3 anos</b></span><span class="balao-chip">Trabalhadores <b>1 ano</b></span><span class="balao-chip">Ocasional <b>7 dias</b></span></div>`,
+                rodape: btn("Iniciar sessão", "data-login") + btn("Fechar", "data-fechar-balao", true)
+            })
+        };
+        const overlay = $("infoModal"), balao = $("balao");
+        let focoAnterior = null;
+        function abrirBalao(tipo) {
+            const c = BALOES[tipo] && BALOES[tipo]();
+            if (!c) return;
+            $("balaoIco").innerHTML = IC[c.ico];
+            $("balaoKicker").textContent = c.kicker;
+            $("balaoTitulo").textContent = c.titulo;
+            $("balaoSub").textContent = c.sub;
+            $("balaoCorpo").innerHTML = c.corpo;
+            $("balaoRodape").innerHTML = c.rodape;
+            $("balaoCorpo").scrollTop = 0;
+            focoAnterior = document.activeElement;
+            overlay.hidden = false;
+            document.body.style.overflow = "hidden";
+            balao.focus({ preventScroll: true });
+        }
+        function fecharBalao() {
+            if (overlay.hidden) return;
+            overlay.hidden = true;
+            document.body.style.overflow = "";
+            if (focoAnterior && focoAnterior.focus) focoAnterior.focus({ preventScroll: true });
+        }
+        // «voltar» no telemóvel fecha o balão ou a recuperação da palavra-passe
+        window.SIGETRAN_VOLTAR.ligar([
+            { el: overlay, aberta: () => !overlay.hidden, fechar: fecharBalao },
+            { el: $("authModal"), aberta: () => !$("authModal").hidden, fechar: () => window.fecharFormulario() }
+        ]);
+        const irParaLogin = () => { fecharBalao(); setTimeout(() => user.focus(), 50); };
+        overlay.addEventListener("click", (e) => { if (e.target === overlay) fecharBalao(); });
+        $("balaoFechar").addEventListener("click", fecharBalao);
+        document.addEventListener("keydown", (e) => {
+            if (overlay.hidden) return;
+            if (e.key === "Escape") { fecharBalao(); return; }
+            if (e.key === "Tab") {                       // mantém o foco dentro do balão
+                const f = [...balao.querySelectorAll("a[href], button:not([disabled])")].filter((x) => x.offsetParent !== null);
+                if (!f.length) return;
+                const primeiro = f[0], ultimo = f[f.length - 1];
+                if (e.shiftKey && (document.activeElement === primeiro || document.activeElement === balao)) { e.preventDefault(); ultimo.focus(); }
+                else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
+            }
+        });
+        document.addEventListener("click", (e) => {
+            const alvo = e.target.closest("[data-info]");
+            if (alvo) { e.preventDefault(); abrirBalao(alvo.dataset.info); return; }
+            if (e.target.closest("[data-fechar-balao]")) { e.preventDefault(); fecharBalao(); return; }
+            if (e.target.closest("[data-login]")) { e.preventDefault(); irParaLogin(); return; }
+            const abrir = e.target.closest("[data-abrir]");
+            if (abrir) { e.preventDefault(); fecharBalao(); window.abrirFormulario(abrir.dataset.abrir); return; }
+            if (e.target.closest("[data-fechar]")) { e.preventDefault(); window.fecharFormulario(); if (e.target.closest(".form-bottom-text")) irParaLogin(); }
+        });
+
+        // "As palavras-passe coincidem?" em tempo real (recuperação)
+        const ligarConfirmacao = (a, b, aviso) => {
+            const atualizar = () => {
+                if (!b.value) { aviso.textContent = ""; aviso.dataset.estado = ""; return; }
+                const igual = a.value === b.value;
+                aviso.textContent = igual ? "✓ As palavras-passe coincidem." : "As palavras-passe não coincidem.";
+                aviso.dataset.estado = igual ? "ok" : "erro";
+            };
+            a.addEventListener("input", atualizar); b.addEventListener("input", atualizar);
+        };
+        ligarConfirmacao($("recPassword"), $("recPassword2"), $("recMatch"));
+
+        /* ---------- Acessibilidade: tamanho do texto e contraste ---------- */
+        const raiz = document.documentElement;
+        let passo = Number(ler("sigetran_fonte") || 0);
+        const aplicarFonte = () => { raiz.style.setProperty("--fs-step", passo + "px"); guardar("sigetran_fonte", String(passo)); };
+        $("btnFonteMais").addEventListener("click", () => { passo = Math.min(passo + 1, 4); aplicarFonte(); });
+        $("btnFonteMenos").addEventListener("click", () => { passo = Math.max(passo - 1, -2); aplicarFonte(); });
+        aplicarFonte();
+        const btnC = $("btnContraste");
+        function aplicarContraste(on) {
+            if (on) raiz.dataset.contraste = "alto"; else delete raiz.dataset.contraste;
+            btnC.setAttribute("aria-pressed", String(on));
+            guardar("sigetran_contraste", on ? "1" : "0");
+        }
+        btnC.addEventListener("click", () => aplicarContraste(btnC.getAttribute("aria-pressed") !== "true"));
+        aplicarContraste(ler("sigetran_contraste") === "1");
+
+        $("anoRodape").textContent = String(new Date().getFullYear());
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "name": "sigetran",
+  "version": "2.4.0",
+  "description": "SIGETRAN - Sistema interno da DPTC Cabo Delgado: cadastro de transportadores e veículos, atribuição de rotas e emissão de licenças de transporte",
+  "main": "Backend/server.js",
+  "scripts": {
+    "start": "node Backend/server.js",
+    "dev": "node --watch Backend/server.js",
+    "admin:reset": "node Backend/scripts/reset-admin.js",
+    "staff:criar": "node Backend/scripts/criar-utilizador.js",
+    "test": "node tests/integracao.js",
+    "teste:servidor": "node tests/serve.js",
+    "bd:limpar": "node Backend/scripts/limpar-base-dados.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.8",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.27.0",
+    "nodemailer": "^10.5.0",
+    "pdfkit": "^0.20.2",
+    "ws": "^8.22.2"
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+.env
+*.log
+.vscode/
+Backend/uploads/
+Backend/backups/
+.env.*
+!.env.example
+*.zip

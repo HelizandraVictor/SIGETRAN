@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SIGETRAN — Sistema interno da DPTC Cabo Delgado">
+    <meta name="theme-color" content="#3a1c0d">
+    <meta name="robots" content="noindex">
+    <title>SIGETRAN | DPTC Cabo Delgado</title>
+    <link rel="icon" href="images/emblema-96.png">
+    <link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin.woff2" crossorigin>
+    <link rel="stylesheet" href="style.css?v=2.3">
+</head>
+<body class="op-body menu-recolhido">
+
+    <!-- ÍCONES REUTILIZÁVEIS -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+        <symbol id="i-truck" viewBox="0 0 24 24"><rect x="1" y="4" width="15" height="12" rx="1"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></symbol>
+        <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+        <symbol id="i-map" viewBox="0 0 24 24"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4z"/><path d="M8 2v16M16 6v16"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+        <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+        <symbol id="i-check-circle" viewBox="0 0 24 24"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></symbol>
+        <symbol id="i-chart" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></symbol>
+        <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+        <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+        <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+        <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+        <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+        <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+        <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+        <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+        <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+        <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></symbol>
+        <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></symbol>
+    </svg>
+    <div class="op-overlay" id="overlay"></div>
+
+    <div class="op-shell">
+        <!-- BARRA LATERAL -->
+        <aside class="op-sidebar" id="sidebar" aria-label="Menu">
+            <div class="op-brand">
+                <img class="op-brand-emblema" src="images/emblema-96.png" srcset="images/emblema-96.png 1x, images/emblema-192.png 2x" alt="Emblema da República de Moçambique" width="44" height="44">
+                <div>
+                    <h2>SIGETRAN</h2>
+                    <span id="sidePortal">DPTC · Sistema interno</span>
+                </div>
+            </div>
+
+            <div class="op-nav-label">Gestão</div>
+            <nav class="op-nav" aria-label="Navegação principal">
+                <a href="#painel" class="op-nav-item is-active" data-tab="painel"><svg class="ic"><use href="#i-home"/></svg><span>Painel</span></a>
+                <a href="#consulta" class="op-nav-item" data-tab="consulta"><svg class="ic"><use href="#i-search"/></svg><span>Consulta rápida</span></a>
+                <a href="#transportadores" class="op-nav-item" data-tab="transportadores"><svg class="ic"><use href="#i-users"/></svg><span>Transportadores</span></a>
+                <a href="#veiculos" class="op-nav-item" data-tab="veiculos"><svg class="ic"><use href="#i-truck"/></svg><span>Veículos</span></a>
+                <a href="#licencas" class="op-nav-item" data-tab="licencas"><svg class="ic"><use href="#i-file"/></svg><span>Licenças</span><b class="op-nav-badge" id="badgeLicencas" hidden title="Licenças disponíveis por levantar">0</b></a>
+                <a href="#rotas" class="op-nav-item" data-tab="rotas"><svg class="ic"><use href="#i-map"/></svg><span>Rotas</span></a>
+            </nav>
+            <div class="op-nav-label">Dados e controlo</div>
+            <nav class="op-nav" aria-label="Navegação secundária">
+                <a href="#notificacoes" class="op-nav-item" data-tab="notificacoes"><svg class="ic"><use href="#i-bell"/></svg><span>Notificações</span><b class="op-nav-badge" id="badgeNotif" hidden title="Notificações que não chegaram ao transportador">0</b></a>
+                <a href="#relatorios" class="op-nav-item" data-tab="relatorios"><svg class="ic"><use href="#i-chart"/></svg><span>Relatórios</span></a>
+                <a href="#utilizadores" class="op-nav-item" data-tab="utilizadores"><svg class="ic"><use href="#i-key"/></svg><span>Contas do pessoal</span></a>
+                <a href="#copias" class="op-nav-item" data-tab="copias"><svg class="ic"><use href="#i-shield"/></svg><span>Cópias de segurança</span></a>
+                <a href="#auditoria" class="op-nav-item" data-tab="auditoria"><svg class="ic"><use href="#i-list"/></svg><span>Auditoria</span></a>
+            </nav>
+
+            <div class="op-sidebar-foot">
+                <div class="op-user-pill">
+                    <div class="op-avatar" id="userAvatar">--</div>
+                    <div class="user-info-text">
+                        <strong id="sideNome">—</strong>
+                        <small id="sidePerfil">DPTC Cabo Delgado</small>
+                    </div>
+                </div>
+                <button type="button" class="op-logout" data-acao="sair"><svg class="ic"><use href="#i-logout"/></svg><span>Terminar sessão</span></button>
+            </div>
+        </aside>
+
+        <main class="op-main">
+            <header class="op-topbar">
+                <button type="button" class="op-burger" id="btnMenu" aria-label="Abrir menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+                <div class="op-crumbs"><span class="op-crumb-base" id="crumbBase">SIGETRAN</span><span class="op-crumb-sep" aria-hidden="true"> / </span><strong id="crumbAtual">Painel</strong></div>
+                <div class="op-top-right">
+                    <button type="button" class="op-icon-btn op-ajuda-btn" data-ajuda="" aria-label="Ajuda: como usar o sistema" title="Ajuda: como usar o sistema">?</button>
+                    <div class="op-fonte" role="group" aria-label="Tamanho da letra"><button type="button" class="menor" id="btnFonteMenos" title="Letra mais pequena">A−</button><button type="button" class="maior" id="btnFonteMais" title="Letra maior">A+</button></div>
+                    <div class="op-date-chip"><svg class="ic"><use href="#i-clock"/></svg><span id="dataHoje"></span></div>
+                    <div class="op-popover-wrap">
+                        <button type="button" class="op-icon-btn" id="btnNotif" aria-label="Notificações" aria-expanded="false"><svg class="ic"><use href="#i-bell"/></svg><span class="op-dot" id="notifDot" hidden></span></button>
+                        <div class="op-popover" id="notifPopover" hidden></div>
+                    </div>
+                    <div class="op-popover-wrap">
+                        <button type="button" class="op-user-chip" id="btnUser" aria-haspopup="true" aria-expanded="false" aria-controls="userPopover">
+                            <div class="op-avatar" id="topAvatar">--</div>
+                            <span class="nm" id="topNome">—</span>
+                            <svg class="op-user-caret" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+                        <div class="op-popover op-user-popover" id="userPopover" role="menu" hidden></div>
+                    </div>
+                </div>
+            </header>
+
+            <div id="content">
+
+                <!-- ============ PAINEL ============ -->
+                <section class="op-tab" data-tab-panel="painel">
+                    <div class="op-hero">
+                        <div>
+                            <span class="op-eyebrow">Sistema de Emissão de Licenças e Gestão de Rotas de Transporte</span>
+                            <h1 id="saudacao">Seja bem-vindo(a)</h1>
+                            <p id="heroTexto">Registo de transportadores e viaturas, gestão de rotas e emissão de licenças de transporte.</p>
+                            <div class="op-hero-actions" id="heroAcoes"></div>
+                        </div>
+                        <button type="button" class="op-ring-card" data-go="rotas" title="Ver as rotas">
+                            <div class="op-ring" id="anelOcupacao" style="--p:0"><b id="anelValor">—</b></div>
+                            <div><strong>Rotas em uso</strong><small id="anelTexto">Rotas activas com viaturas licenciadas.</small></div>
+                        </button>
+                    </div>
+
+                    <section class="op-kpis" aria-label="Indicadores">
+                        <div class="op-kpi tone-brown" data-go="transportadores" role="button" tabindex="0"><div class="op-kpi-icon"><svg class="ic"><use href="#i-users"/></svg></div><div class="op-kpi-body"><span class="op-kpi-label">Transportadores</span><b class="op-kpi-value" id="kTransportadores">0</b><span class="op-kpi-hint" id="kTransportadoresSub">registados</span></div></div>
+                        <div class="op-kpi tone-green" data-go="veiculos" role="button" tabindex="0"><div class="op-kpi-icon"><svg class="ic"><use href="#i-truck"/></svg></div><div class="op-kpi-body"><span class="op-kpi-label">Viaturas registadas</span><b class="op-kpi-value" id="kVeiculos">0</b><span class="op-kpi-hint" id="kVeiculosSub">na frota provincial</span></div></div>
+                        <div class="op-kpi tone-violet" data-go="licencas" data-filtro-ir="validas" role="button" tabindex="0"><div class="op-kpi-icon"><svg class="ic"><use href="#i-shield"/></svg></div><div class="op-kpi-body"><span class="op-kpi-label">Licenças entregues</span><b class="op-kpi-value" id="kValidas">0</b><span class="op-kpi-hint" id="kValidasSub">em circulação</span></div></div>
+                        <div class="op-kpi tone-amber" data-go="licencas" data-filtro-ir="disponiveis" role="button" tabindex="0"><div class="op-kpi-icon"><svg class="ic"><use href="#i-bell"/></svg></div><div class="op-kpi-body"><span class="op-kpi-label">Por levantar</span><b class="op-kpi-value" id="kDisponiveis">0</b><span class="op-kpi-hint" id="kDisponiveisSub">transportador notificado</span></div></div>
+                    </section>
+
+                    <div class="op-split">
+                        <div class="op-col">
+                            <div class="op-card">
+                                <div class="op-card-head">
+                                    <div><h3><svg class="ic"><use href="#i-file"/></svg><span id="tituloFila">Licenças em curso</span></h3><p id="subFila">Em preparação ou disponíveis para levantamento.</p></div>
+                                    <button type="button" class="op-link" data-go="licencas">Ver todas<svg class="ic"><use href="#i-arrow"/></svg></button>
+                                </div>
+                                <div class="op-table-wrap">
+                                    <table class="op-table">
+                                        <thead><tr><th>N.º da licença</th><th>Transportador</th><th>Viatura / rota</th><th>Estado</th><th class="th-acoes">Acção</th></tr></thead>
+                                        <tbody id="tblFila"><tr><td colspan="5"><span class="op-skel"></span></td></tr></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="op-col">
+                            <div class="op-card">
+                                <div class="op-card-head"><div><h3><svg class="ic"><use href="#i-alert"/></svg>Atenção</h3><p>Prazos, validades, documentos e notificações.</p></div></div>
+                                <div class="op-alerts" id="listaAlertas"></div>
+                            </div>
+                            <div class="op-card" id="cartaoAtividade">
+                                <div class="op-card-head"><div><h3><svg class="ic"><use href="#i-list"/></svg>Actividade recente</h3></div><button type="button" class="op-link" data-go="auditoria">Ver tudo<svg class="ic"><use href="#i-arrow"/></svg></button></div>
+                                <div class="op-alerts" id="listaAtividade"><p class="op-empty">Sem actividade registada.</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============ TRANSPORTADORES ============ -->
+                <section class="op-tab" data-tab-panel="transportadores" hidden>
+                    <div class="op-page-head op-page-head-acoes">
+                        <div><h1>Transportadores</h1><p>Pessoas singulares e empresas com actividade de transporte na província, registadas pelos funcionários a partir do dossier de cada transportador.</p></div>
+                        <div class="op-head-btns" data-cadastro><button type="button" class="op-btn op-btn-gold" data-acao="novo-transportador"><svg class="ic"><use href="#i-plus"/></svg>Novo transportador</button></div>
+                    </div>
+                    <div class="op-sumario" id="sumTransportadores"></div>
+                    <div class="op-toolbar">
+                        <label class="op-search"><span class="sr-only">Pesquisar</span><svg class="ic"><use href="#i-search"/></svg><input type="search" id="buscaTransportadores" placeholder="Nome, NUIT, telefone ou n.º do dossier"></label>
+                        <select class="op-select" id="filtroDistrito" aria-label="Distrito"><option value="">Todos os distritos</option></select>
+                        <select class="op-select" id="filtroEstadoT" aria-label="Estado"><option value="">Activos e inactivos</option><option value="ATIVO">Só activos</option><option value="INATIVO">Só inactivos</option></select>
+                    </div>
+                    <div class="op-table-wrap op-table-pro">
+                        <div class="op-table-bar"><strong>Transportadores</strong><span id="cntTransportadores"></span></div>
+                        <table class="op-table">
+                            <thead><tr><th>Transportador</th><th>Documentos</th><th>Distrito</th><th>Telefone</th><th>E-mail</th><th>Frota</th><th>Estado</th><th class="th-acoes">Acções</th></tr></thead>
+                            <tbody id="tblTransportadores"><tr><td colspan="8"><span class="op-skel"></span></td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ============ VEÍCULOS ============ -->
+                <section class="op-tab" data-tab-panel="veiculos" hidden>
+                    <div class="op-page-head op-page-head-acoes">
+                        <div><h1>Veículos</h1><p>Frota registada com os dados do livrete, inspecção e seguro. Cada veículo pertence a um transportador.</p></div>
+                        <div class="op-head-btns" data-cadastro><button type="button" class="op-btn op-btn-gold" data-acao="novo-veiculo"><svg class="ic"><use href="#i-plus"/></svg>Novo veículo</button></div>
+                    </div>
+                    <div class="op-sumario" id="sumVeiculos"></div>
+                    <div class="op-toolbar">
+                        <div class="op-chips" id="chipsVeiculos">
+                            <button type="button" class="op-chip is-on" data-fv="todos">Todos<b id="cvTodos">0</b></button>
+                            <button type="button" class="op-chip" data-fv="licenciados">Com licença<b id="cvLic">0</b></button>
+                            <button type="button" class="op-chip" data-fv="sem">Sem licença<b id="cvSem">0</b></button>
+                            <button type="button" class="op-chip" data-fv="docs">Documentos a rever<b id="cvDocs">0</b></button>
+                        </div>
+                        <label class="op-search"><span class="sr-only">Pesquisar</span><svg class="ic"><use href="#i-search"/></svg><input type="search" id="buscaVeiculos" placeholder="Matrícula, marca, modelo ou transportador…"></label>
+                        <select class="op-select" id="filtroTipoV" aria-label="Tipo de veículo"><option value="">Todos os tipos</option><option value="Minibus">Minibus</option><option value="Autocarro">Autocarro</option><option value="Camiao">Camião</option><option value="Ligeiro">Ligeiro</option></select>
+                    </div>
+                    <div class="op-table-wrap op-table-pro">
+                        <div class="op-table-bar"><strong>Frota registada</strong><span id="cntVeiculos"></span></div>
+                        <table class="op-table">
+                            <thead><tr><th>Matrícula</th><th>Tipo / Modelo</th><th>Transportador</th><th>Lotação / Carga</th><th>Inspecção</th><th>Seguro</th><th>Licença</th><th class="th-acoes">Acções</th></tr></thead>
+                            <tbody id="tblVeiculos"><tr><td colspan="8"><span class="op-skel"></span></td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ============ LICENÇAS ============ -->
+                <section class="op-tab" data-tab-panel="licencas" hidden>
+                    <div class="op-page-head op-page-head-acoes">
+                        <div><h1>Licenças</h1><p id="subLicencas">Cada licença atribui uma rota a uma viatura. Regista-se, prepara-se e, quando fica pronta, o transportador é notificado para a levantar.</p></div>
+                        <div class="op-head-btns" data-cadastro>
+                            <button type="button" class="op-btn op-btn-line" data-acao="licenca-livro"><svg class="ic"><use href="#i-book"/></svg>Licença dos livros</button>
+                            <button type="button" class="op-btn op-btn-gold" data-acao="nova-atribuicao"><svg class="ic"><use href="#i-plus"/></svg>Registar licença</button>
+                        </div>
+                    </div>
+                    <div class="op-toolbar">
+                        <div class="op-chips" id="chipsLicencas">
+                            <button type="button" class="op-chip is-on" data-fl="todas">Todas <b id="clTodas">0</b></button>
+                            <button type="button" class="op-chip" data-fl="preparacao">Em preparação <b id="clPreparacao">0</b></button>
+                            <button type="button" class="op-chip" data-fl="disponiveis">Por levantar <b id="clDisponiveis">0</b></button>
+                            <button type="button" class="op-chip" data-fl="validas">Válidas <b id="clValidas">0</b></button>
+                            <button type="button" class="op-chip" data-fl="expirar">A expirar <b id="clExpirar">0</b></button>
+                            <button type="button" class="op-chip" data-fl="expiradas">Expiradas <b id="clExpiradas">0</b></button>
+                            <button type="button" class="op-chip" data-fl="historico">Renovadas / anuladas <b id="clHistorico">0</b></button>
+                        </div>
+                    </div>
+                    <div class="op-toolbar">
+                        <label class="op-search"><span class="sr-only">Pesquisar</span><svg class="ic"><use href="#i-search"/></svg><input type="search" id="buscaLicencas" placeholder="N.º da licença, matrícula, transportador ou NUIT"></label>
+                        <select class="op-select" id="filtroTipoL" aria-label="Tipo de licença"><option value="">Todos os tipos</option></select>
+                    </div>
+                    <div class="op-table-wrap op-table-pro">
+                        <div class="op-table-bar"><strong>Registo de licenças</strong><span id="cntLicencas"></span></div>
+                        <table class="op-table">
+                            <thead><tr><th>N.º da licença</th><th>Transportador</th><th>Viatura</th><th>Rota</th><th>Validade</th><th>Estado</th><th class="th-acoes">Acções</th></tr></thead>
+                            <tbody id="tblLicencas"><tr><td colspan="7"><span class="op-skel"></span></td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ============ NOTIFICAÇÕES ============ -->
+                <section class="op-tab" data-tab-panel="notificacoes" hidden>
+                    <div class="op-page-head"><h1>Notificações aos transportadores</h1><p>Avisos enviados quando a licença fica disponível, está a expirar, expira ou é anulada. Os que não chegaram (sem e-mail ou falha no envio) devem ser feitos por telefone.</p></div>
+                    <div class="op-sumario" id="sumNotif"></div>
+                    <div class="op-toolbar">
+                        <div class="op-chips" id="chipsNotif"><button type="button" class="op-chip is-on" data-fn="">Todas</button><button type="button" class="op-chip" data-fn="NAO_ENTREGUE">Por resolver</button><button type="button" class="op-chip" data-fn="ENVIADA">Enviadas</button></div>
+                        <label class="op-search"><span class="sr-only">Pesquisar</span><svg class="ic"><use href="#i-search"/></svg><input type="search" id="buscaNotif" placeholder="Transportador, matrícula ou n.º da licença"></label>
+                    </div>
+                    <div class="op-table-wrap op-table-pro">
+                        <div class="op-table-bar"><strong>Histórico de notificações</strong><span id="cntNotif"></span></div>
+                        <table class="op-table">
+                            <thead><tr><th>Data</th><th>Transportador</th><th>Licença</th><th>Aviso</th><th>Destino</th><th>Resultado</th><th class="th-acoes">Acções</th></tr></thead>
+                            <tbody id="tblNotif"><tr><td colspan="7"><span class="op-skel"></span></td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ============ ROTAS ============ -->
+                <section class="op-tab" data-tab-panel="rotas" hidden>
+                    <div class="op-page-head op-page-head-acoes">
+                        <div><h1>Rotas</h1><p>Rotas definidas pela DPTC e atribuídas às viaturas através das licenças. Cada rota pode ter um limite de viaturas.</p></div>
+                        <div class="op-head-btns" data-cadastro><button type="button" class="op-btn op-btn-gold" data-acao="nova-rota"><svg class="ic"><use href="#i-plus"/></svg>Nova rota</button></div>
+                    </div>
+                    <div class="op-sumario" id="sumRotas"></div>
+                    <div class="op-toolbar">
+                        <label class="op-search"><span class="sr-only">Pesquisar</span><svg class="ic"><use href="#i-search"/></svg><input type="search" id="buscaRotas" placeholder="Código, origem ou destino…"></label>
+                        <select class="op-select" id="filtroEstadoR" aria-label="Estado da rota"><option value="">Todas as rotas</option><option value="Ativa">Activas</option><option value="Inativa">Inactivas</option><option value="Pendente">Pendentes</option></select>
+                    </div>
+                    <div class="op-table-wrap op-table-pro">
+                        <div class="op-table-bar"><strong>Rotas registadas</strong><span id="cntRotas"></span></div>
+                        <table class="op-table">
+                            <thead><tr><th>Código</th><th>Percurso</th><th>Distância</th><th>Tipo</th><th>Condições</th><th>Viaturas licenciadas</th><th>Estado</th><th class="th-acoes">Acções</th></tr></thead>
+                            <tbody id="listaRotas"><tr><td colspan="8"><span class="op-skel"></span></td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ============ CONSULTA RÁPIDA ============ -->
+                <section class="op-tab" data-tab-panel="consulta" hidden>
+                    <div class="op-page-head"><h1>Consulta rápida</h1><p>Escreva o nome do transportador, o NUIT, o n.º do dossier ou a matrícula: veja de imediato as viaturas, a rota atribuída e a licença de cada uma.</p></div>
+                    <label class="op-search op-search-grande"><span class="sr-only">Pesquisar</span><svg class="ic"><use href="#i-search"/></svg><input type="search" id="buscaConsulta" placeholder="ex: Muanza · 400555111 · AHT-201-MP" autocomplete="off"></label>
+                    <div id="resultadosConsulta"></div>
+                </section>
+
+                <!-- ============ RELATÓRIOS ============ -->
+                <section class="op-tab" data-tab-panel="relatorios" hidden>
+                    <div class="op-page-head"><h1>Relatórios</h1><p>Escolha o relatório e carregue em <b>Baixar PDF</b>. O ficheiro fica na pasta <b>Transferências</b> do computador, pronto para imprimir ou enviar. Cada relatório leva o cabeçalho da DPTC, a data e o nome de quem o emitiu.</p></div>
+
+                    <section class="op-card op-rel-pdf">
+                        <h2 class="op-rel-grupo"><span>1</span>Resumo para a Direcção</h2>
+                        <div class="op-rel-lista">
+                            <div class="op-rel-linha">
+                                <span class="op-rel-ico"><svg class="ic"><use href="#i-chart"/></svg></span>
+                                <div class="op-rel-txt"><strong>Relatório geral do licenciamento</strong><span>Totais de transportadores, viaturas e licenças; licenças por estado e por tipo; ocupação das rotas; licenças emitidas e renovadas mês a mês (com o ano anterior); licenças a terminar e viaturas com inspecção ou seguro a vencer.</span></div>
+                                <button type="button" class="op-btn op-btn-gold op-btn-lg" data-relatorio="geral"><svg class="ic"><use href="#i-download"/></svg>Baixar PDF</button>
+                            </div>
+                        </div>
+
+                        <h2 class="op-rel-grupo"><span>2</span>Listagens</h2>
+                        <div class="op-rel-lista">
+                            <div class="op-rel-linha">
+                                <span class="op-rel-ico"><svg class="ic"><use href="#i-file"/></svg></span>
+                                <div class="op-rel-txt"><strong>Todas as licenças</strong><span>N.º da licença, transportador, matrícula, rota, data de emissão, validade e estado.</span></div>
+                                <button type="button" class="op-btn op-btn-gold op-btn-lg" data-relatorio="licencas"><svg class="ic"><use href="#i-download"/></svg>Baixar PDF</button>
+                            </div>
+                            <div class="op-rel-linha">
+                                <span class="op-rel-ico"><svg class="ic"><use href="#i-shield"/></svg></span>
+                                <div class="op-rel-txt"><strong>Licenças válidas</strong><span>Só as licenças já entregues ao transportador e dentro do prazo.</span></div>
+                                <button type="button" class="op-btn op-btn-gold op-btn-lg" data-relatorio="licencas" data-rel-estado="validas"><svg class="ic"><use href="#i-download"/></svg>Baixar PDF</button>
+                            </div>
+                            <div class="op-rel-linha">
+                                <span class="op-rel-ico"><svg class="ic"><use href="#i-users"/></svg></span>
+                                <div class="op-rel-txt"><strong>Transportadores</strong><span>Nome, NUIT, n.º do processo, distrito, contactos, documentos apresentados, viaturas e licenças válidas.</span></div>
+                                <button type="button" class="op-btn op-btn-gold op-btn-lg" data-relatorio="transportadores"><svg class="ic"><use href="#i-download"/></svg>Baixar PDF</button>
+                            </div>
+                            <div class="op-rel-linha">
+                                <span class="op-rel-ico"><svg class="ic"><use href="#i-truck"/></svg></span>
+                                <div class="op-rel-txt"><strong>Viaturas</strong><span>Matrícula, tipo, marca e modelo, transportador, lotação ou carga, inspecção, seguro e licença.</span></div>
+                                <button type="button" class="op-btn op-btn-gold op-btn-lg" data-relatorio="veiculos"><svg class="ic"><use href="#i-download"/></svg>Baixar PDF</button>
+                            </div>
+                            <div class="op-rel-linha">
+                                <span class="op-rel-ico"><svg class="ic"><use href="#i-map"/></svg></span>
+                                <div class="op-rel-txt"><strong>Rotas e ocupação</strong><span>Percurso, distância, condições da via, viaturas licenciadas em cada rota e limite.</span></div>
+                                <button type="button" class="op-btn op-btn-gold op-btn-lg" data-relatorio="rotas"><svg class="ic"><use href="#i-download"/></svg>Baixar PDF</button>
+                            </div>
+                        </div>
+
+                        <h2 class="op-rel-grupo"><span>3</span>Para trabalhar no Excel</h2>
+                        <div class="op-rel-lista">
+                            <div class="op-rel-linha">
+                                <span class="op-rel-ico"><svg class="ic"><use href="#i-download"/></svg></span>
+                                <div class="op-rel-txt"><strong>Licenças em folha de cálculo (CSV)</strong><span>Abre no Excel para filtrar, ordenar ou fazer contas.</span></div>
+                                <button type="button" class="op-btn op-btn-line op-btn-lg" data-acao="exportar-licencas"><svg class="ic"><use href="#i-download"/></svg>Baixar Excel</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <h2 class="op-rel-grupo op-rel-grupo-fora"><span>4</span>Resumo no ecrã</h2>
+                    <div id="relatoriosCorpo"><span class="op-skel"></span></div>
+                </section>
+
+                <!-- ============ CONTAS DO PESSOAL ============ -->
+                <section class="op-tab" data-tab-panel="utilizadores" hidden>
+                    <div class="op-page-head op-page-head-acoes">
+                        <div><h1>Contas do pessoal</h1><p>Só o pessoal da DPTC acede ao SIGETRAN. O Administrador cria as contas e define o perfil de cada pessoa.</p></div>
+                        <div class="op-head-btns"><button type="button" class="op-btn op-btn-gold" data-acao="novo-utilizador"><svg class="ic"><use href="#i-plus"/></svg>Nova conta</button></div>
+                    </div>
+                    <div class="op-sumario" id="sumUtilizadores"></div>
+                    <div class="op-table-wrap op-table-pro">
+                        <div class="op-table-bar"><strong>Contas</strong><span id="cntUtilizadores"></span></div>
+                        <table class="op-table">
+                            <thead><tr><th>Nome</th><th>Perfil</th><th>Contacto</th><th>Estado</th><th>Criada em</th><th class="th-acoes">Acções</th></tr></thead>
+                            <tbody id="tblUtilizadores"><tr><td colspan="6"><span class="op-skel"></span></td></tr></tbody>
+                        </table>
+                    </div>
+                    <section class="op-card" style="margin-top:22px">
+                        <div class="op-card-head"><div><h3><svg class="ic"><use href="#i-bell"/></svg>E-mail do sistema</h3><p>Usado para avisar os transportadores (licença disponível, a expirar, expirada ou anulada) e para recuperar palavras-passe.</p></div></div>
+                        <dl class="op-dl" style="margin-top:0"><div><dt>Estado</dt><dd id="cfgEmail">—</dd></div></dl>
+                        <button type="button" class="op-btn op-btn-line" data-acao="testar-email" style="margin-top:14px"><svg class="ic"><use href="#i-bell"/></svg>Enviar e-mail de teste para a minha conta</button>
+                    </section>
+                </section>
+
+                <!-- ============ CÓPIAS DE SEGURANÇA ============ -->
+                <section class="op-tab" data-tab-panel="copias" hidden>
+                    <div class="op-page-head"><h1>Cópias de segurança</h1><p>Sem livros em papel, a base de dados é o registo oficial da DPTC. Faça cópias regularmente e guarde-as fora deste computador.</p></div>
+                    <div id="copiasCorpo"><span class="op-skel"></span></div>
+                </section>
+
+                <!-- ============ AUDITORIA ============ -->
+                <section class="op-tab" data-tab-panel="auditoria" hidden>
+                    <div class="op-page-head op-page-head-acoes">
+                        <div><h1>Auditoria</h1><p>Registo das acções do pessoal: quem fez o quê e quando.</p></div>
+                        <div class="op-head-btns"><button type="button" class="op-btn op-btn-line" data-acao="limpar-auditoria"><svg class="ic"><use href="#i-trash"/></svg><span id="txtLimparAuditoria">Limpar registo</span></button></div>
+                    </div>
+                    <div class="op-toolbar"><label class="op-search"><span class="sr-only">Pesquisar</span><svg class="ic"><use href="#i-search"/></svg><input type="search" id="buscaAuditoria" placeholder="Pesquisar acção ou utilizador…"></label></div>
+                    <div class="op-table-wrap op-table-pro">
+                        <div class="op-table-bar"><strong>Registo de actividade</strong><span id="cntAuditoria"></span></div>
+                        <table class="op-table">
+                            <thead><tr><th>Data e hora</th><th>Utilizador</th><th>Acção</th><th class="td-acoes">Eliminar</th></tr></thead>
+                            <tbody id="tblAuditoria"><tr><td colspan="3"><span class="op-skel"></span></td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- JANELA (formulários, fichas e detalhes) -->
+    <div class="op-modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitulo" hidden>
+        <div class="op-modal-backdrop" data-fechar-modal></div>
+        <div class="op-modal-box" id="modalCaixa" tabindex="-1">
+            <div class="op-modal-head">
+                <div><h3 id="modalTitulo"></h3><p id="modalSub"></p></div>
+                <button type="button" class="op-icon-btn" data-fechar-modal aria-label="Fechar">&times;</button>
+            </div>
+            <div class="op-modal-body" id="modalCorpo"></div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <script src="voltar.js?v=2.3"></script>
+    <script src="auth.js?v=2.3"></script>
+    <script src="tabelas.js?v=2.3"></script>
+    <script src="admin.js?v=2.3"></script>
+</body>
+</html>
