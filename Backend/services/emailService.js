@@ -118,13 +118,13 @@ const modelos = {
         assunto: `SIGETRAN — A sua licença está em preparação${d.numeroOficial ? ` (N.º ${d.numeroOficial})` : ''}`,
         titulo: 'A sua licença está em preparação',
         paragrafos: [`Caro(a) ${d.nome},`,
-            `Recebemos o seu pedido de licença de transporte${d.renovacao ? ' (renovação)' : ''} e a licença já está em preparação na Direcção Provincial dos Transportes e Comunicações de Cabo Delgado.`,
+            `Recebemos o seu pedido de licença de transporte${d.renovacao ? ' (renovação)' : ''} e o pedido já está em análise na Direcção Provincial dos Transportes e Comunicações de Cabo Delgado.`,
             'Não precisa de se deslocar à DPTC neste momento. Enviar-lhe-emos uma nova mensagem assim que a licença estiver pronta para levantamento.'],
         resumo: dadosLicenca(d),
         passosTitulo: 'Estado do seu pedido',
         passos: [
             { titulo: 'Pedido registado', texto: 'Recebemos o seu pedido e a documentação associada.', feito: true },
-            { titulo: 'Em preparação', texto: 'A sua licença está a ser preparada na DPTC.', feito: false },
+            { titulo: 'Aprovação', texto: 'Parecer do Chefe do Departamento dos Transportes e Segurança e despacho do Director Provincial (prazo máximo: 48 horas).', feito: false },
             { titulo: 'Pronta para levantamento', texto: 'Será avisado(a) por e-mail.', feito: false },
             { titulo: 'Levantamento na DPTC', texto: 'Traga o seu documento de identificação.', feito: false }
         ],
@@ -143,6 +143,15 @@ const modelos = {
         paragrafos: [`Caro(a) ${d.nome},`, `A licença ${d.referencia}${d.matricula ? ` (veículo ${d.matricula})` : ''} termina em ${d.validade}${typeof d.dias === 'number' ? ` — faltam ${d.dias} dia(s)` : ''}.`],
         destaque: 'Para a renovar, dirija-se à DPTC com a inspeção e o seguro do veículo em dia.',
         despedida: ASSINATURA,
+        rodape: blocoContacto()
+    }),
+    // O pedido foi indeferido (não autorizado na aprovação)
+    licencaIndeferida: (d) => ({
+        assunto: `SIGETRAN — O seu pedido de licença${d.numeroOficial ? ` (N.º ${d.numeroOficial})` : ''} foi indeferido`, titulo: 'O seu pedido foi indeferido',
+        paragrafos: [`Caro(a) ${d.nome},`, `A Direcção Provincial dos Transportes e Comunicações de Cabo Delgado informa que o seu pedido de licença de transporte${d.renovacao ? ' (renovação)' : ''} não foi autorizado.`],
+        resumo: dadosLicenca(d),
+        destaque: d.motivo ? `Motivo: ${d.motivo}` : null,
+        despedida: `Pode apresentar um novo pedido depois de resolver o motivo indicado. Para esclarecimentos, dirija-se à DPTC.\n\n${ASSINATURA}`,
         rodape: blocoContacto()
     }),
     licencaAnulada: (d) => ({
@@ -180,7 +189,7 @@ async function enviar(para, modelo, dados = {}) {
     }
 }
 
-const MODELO_DE = { DISPONIVEL: 'licencaDisponivel', EM_PREPARACAO: 'licencaEmPreparacao', EXPIRA: 'licencaAExpirar', EXPIRADA: 'licencaExpirada', ANULADA: 'licencaAnulada', REDEFINICAO: 'redefinirSenha', TESTE: 'teste' };
+const MODELO_DE = { DISPONIVEL: 'licencaDisponivel', EM_PREPARACAO: 'licencaEmPreparacao', EXPIRA: 'licencaAExpirar', EXPIRADA: 'licencaExpirada', ANULADA: 'licencaAnulada', INDEFERIDA: 'licencaIndeferida', REDEFINICAO: 'redefinirSenha', TESTE: 'teste' };
 const notificar = (tipo, para, dados) => enviar(para, MODELO_DE[tipo] || tipo, dados);
 
 const modo = () => !configurado() ? null : usaBrevo() ? `Brevo (remetente ${env('EMAIL_REMETENTE')})` : `SMTP (${env('SMTP_HOST', 'smtp.gmail.com')})`;

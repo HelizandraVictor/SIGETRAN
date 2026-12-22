@@ -28,20 +28,27 @@ const PERFIL_PARA_BD = {
     [PERFIS.DIRECTOR]: 'DIRECTOR'
 };
 
-// ---- Estados da licença (atribuição de rota) ----
-// Não há aprovação: a licença é um registo da DPTC, feito pelo Funcionário, que a acompanha até à entrega.
-//   EM_PREPARACAO → DISPONIVEL (pronta para levantar: o transportador é notificado) → ENTREGUE (levantada)
+// ---- Estados da licença ----
+// Circuito da DPTC (prazo máximo de 48 horas desde o registo até à decisão):
+//   EM_PREPARACAO (pedido em análise) → aprovação registada pelo funcionário num só passo:
+//     parecer do Chefe do Departamento dos Transportes e Segurança + despacho do Director Provincial
+//     → AUTORIZADA (imprimir a licença)  |  → INDEFERIDA (com motivo)
+//   AUTORIZADA → DISPONIVEL (o transportador é notificado) → ENTREGUE (levantada)
 //   EXPIRADA: automático quando a validade termina.  RENOVADA: substituída por uma renovação.  ANULADA: revogada (com motivo).
 const TRANSICOES = {
-    EM_PREPARACAO: ['DISPONIVEL', 'ENTREGUE', 'ANULADA'],
+    EM_PREPARACAO: ['AUTORIZADA', 'INDEFERIDA', 'ANULADA'],
+    AUTORIZADA: ['DISPONIVEL', 'ENTREGUE', 'ANULADA'],
     DISPONIVEL: ['ENTREGUE', 'ANULADA'],
     ENTREGUE: ['ANULADA']
 };
-const ESTADOS_VALIDOS = ['EM_PREPARACAO', 'DISPONIVEL', 'ENTREGUE', 'EXPIRADA', 'RENOVADA', 'ANULADA'];
-const ESTADOS_EM_CURSO = ['EM_PREPARACAO', 'DISPONIVEL'];          // ainda não chegou às mãos do transportador
-const ESTADOS_VIGENTES = ['EM_PREPARACAO', 'DISPONIVEL', 'ENTREGUE']; // ocupam o veículo e a rota enquanto a validade durar
-const ESTADOS_COM_MOTIVO = ['ANULADA'];
-const SQL_ESTADOS_VIGENTES = "('EM_PREPARACAO', 'DISPONIVEL', 'ENTREGUE')";
+const ESTADOS_VALIDOS = ['EM_PREPARACAO', 'AUTORIZADA', 'DISPONIVEL', 'ENTREGUE', 'EXPIRADA', 'RENOVADA', 'INDEFERIDA', 'ANULADA'];
+const ESTADOS_EM_APROVACAO = ['EM_PREPARACAO'];                                          // contam para o prazo de 48 horas
+const ESTADOS_EM_CURSO = ['EM_PREPARACAO', 'AUTORIZADA', 'DISPONIVEL']; // ainda não chegou às mãos do transportador
+const ESTADOS_VIGENTES = [...ESTADOS_EM_CURSO, 'ENTREGUE'];                              // ocupam o veículo e a rota enquanto a validade durar
+const ESTADOS_IMPRIMIVEIS = ['AUTORIZADA', 'DISPONIVEL', 'ENTREGUE'];                    // só depois do despacho do Director
+const ESTADOS_COM_MOTIVO = ['ANULADA', 'INDEFERIDA'];
+const SQL_ESTADOS_VIGENTES = `(${ESTADOS_VIGENTES.map((e) => `'${e}'`).join(', ')})`;
+const PRAZO_HORAS = 48; // prazo máximo do processo de licenciamento na DPTC
 
 // Quem pode mudar o estado: o Funcionário de Licenciamento e o Administrador (o Director só consulta)
 function podeTransitar(perfil) {
@@ -205,7 +212,7 @@ function normalizarTelefone(t) {
 module.exports = {
     OPERADORAS, operadoraDe, normalizarTelefone,
     PERFIS, PERFIS_STAFF, PERFIS_LEITURA, PERFIS_CADASTRO, podeTransitar, PERFIS_LICENCIAMENTO, PERFIS_ROTAS, perfilDaBd, PERFIL_PARA_BD,
-    TRANSICOES, ESTADOS_VALIDOS, ESTADOS_EM_CURSO, ESTADOS_VIGENTES, ESTADOS_COM_MOTIVO, SQL_ESTADOS_VIGENTES, normalizarEstado,
+    TRANSICOES, ESTADOS_VALIDOS, ESTADOS_EM_APROVACAO, ESTADOS_IMPRIMIVEIS, PRAZO_HORAS, ESTADOS_EM_CURSO, ESTADOS_VIGENTES, ESTADOS_COM_MOTIVO, SQL_ESTADOS_VIGENTES, normalizarEstado,
     DISTRITOS, normalizarDistrito, normalizarTipoPessoa, nuitValido, DOCUMENTOS_EXIGIDOS, DOCUMENTOS_ANTIGOS, documentosExigidosPara, pareceEmpresa,
     dia, dataValida, expirado, diasAte,
     SUFIXO_NUMERO, formatarNumeroOficial, sequenciaDoNumero,

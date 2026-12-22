@@ -4,7 +4,9 @@
  * SIGETRAN — Painel interno da DPTC Cabo Delgado
  * Perfis:
  *   Administrador ............ tudo, incluindo as contas do pessoal
- *   Funcionário de Licenciamento  regista transportadores, viaturas, rotas e licenças; acompanha cada licença até à entrega
+ *   Funcionário de Licenciamento  regista transportadores, viaturas, rotas e licenças; regista a aprovação (parecer do
+ *                                 Chefe do DTS e despacho do Director); acompanha cada licença até à entrega; vê e baixa os relatórios
+ *                                 (usado pelo Chefe da Repartição de Licenciamento e pelo Chefe do Departamento dos Transportes e Segurança)
  *   Director ................. consulta e relatórios (sem aprovação: as licenças são registos da DPTC)
  * Todos os dados vêm da API (MySQL). Os transportadores não têm conta: são atendidos ao balcão.
  */
@@ -22,14 +24,23 @@
         "Director": ["painel", "consulta", "transportadores", "veiculos", "licencas", "rotas", "notificacoes", "relatorios", "auditoria"]
     };
     const ESTADOS = {
-        EM_PREPARACAO: { rotulo: "Em preparação", classe: "info" },
+        EM_PREPARACAO: { rotulo: "Em análise", classe: "info" },
+        AUTORIZADA: { rotulo: "Autorizada", classe: "warn" },
+        INDEFERIDA: { rotulo: "Indeferida", classe: "bad" },
         DISPONIVEL: { rotulo: "Por levantar", classe: "warn" },
         ENTREGUE: { rotulo: "Entregue · válida", classe: "ok" },
         EXPIRADA: { rotulo: "Expirada", classe: "bad" },
         RENOVADA: { rotulo: "Renovada", classe: "na" },
         ANULADA: { rotulo: "Anulada", classe: "na" }
     };
-    const VIGENTES = ["EM_PREPARACAO", "DISPONIVEL", "ENTREGUE"];
+    const VIGENTES = ["EM_PREPARACAO", "AUTORIZADA", "DISPONIVEL", "ENTREGUE"];
+    const EM_APROVACAO = ["EM_PREPARACAO"];          // contam para o prazo de 48 horas
+    const IMPRIMIVEIS = ["AUTORIZADA", "DISPONIVEL", "ENTREGUE"];        // só depois do despacho do Director
+    const PRAZO_HORAS = 48;
+    const foraDoPrazo = (l) => EM_APROVACAO.includes(l.estado) && (l.fora_prazo || (l.horas_restantes !== null && l.horas_restantes !== undefined && l.horas_restantes < 0));
+    const horasTxt = (h) => { const a = Math.abs(h); return a < 1 ? `${Math.max(1, Math.round(a * 60))} min` : `${Math.floor(a)} h${Math.round((a % 1) * 60) ? ` ${Math.round((a % 1) * 60)} min` : ""}`; };
+    const prazoHtml = (l) => !EM_APROVACAO.includes(l.estado) || l.horas_restantes === null || l.horas_restantes === undefined ? ""
+        : l.horas_restantes < 0 ? `<small class="op-sub-ref txt-bad">atrasada ${horasTxt(l.horas_restantes)}</small>` : `<small class="op-sub-ref${l.horas_restantes <= 12 ? " txt-bad" : ""}">faltam ${horasTxt(l.horas_restantes)}</small>`;
     const TIPOS_LICENCA = ["Transporte de Passageiros", "Transporte de Cargas", "Autorização de Trabalhadores", "Transporte Ocasional"];
     const CURTO_LICENCA = { "Transporte de Passageiros": "Passageiros", "Transporte de Cargas": "Cargas", "Autorização de Trabalhadores": "Trabalhadores", "Transporte Ocasional": "Ocasional" };
     const VALIDADE = { "Transporte de Passageiros": "1 ano", "Transporte de Cargas": "3 anos", "Autorização de Trabalhadores": "1 ano", "Transporte Ocasional": "7 dias" };
@@ -251,11 +262,13 @@
         if (antigas) a.push({ nivel: "warn", titulo: "Licenças por levantar há mais de 7 dias", detalhe: `${antigas} licença(s) prontas que o transportador ainda não levantou.`, ir: "licencas", filtro: "disponiveis" });
         if (s.notificacoesNaoEntregues) a.push({ nivel: "bad", titulo: "Notificações que não chegaram", detalhe: `${s.notificacoesNaoEntregues} aviso(s) sem e-mail ou com falha no envio: contacte por telefone.`, ir: "notificacoes", filtroN: "NAO_ENTREGUE" });
         if (eAdmin && s.copiaEmFalta) a.push({ nivel: "bad", titulo: "Faça uma cópia de segurança", detalhe: s.ultimaCopia ? `A última cópia guardada fora deste computador foi há ${s.diasDesdeCopia} dia(s). Faça uma cópia e guarde-a num disco externo.` : "Ainda não foi feita nenhuma cópia de segurança. Sem livros em papel, uma avaria apagava todo o registo.", ir: "copias" });
+        // prazo máximo da DPTC para decidir um pedido (parecer do Chefe do DTS + despacho do Director): 48 horas
+        const atrasadas = licencas.filter(foraDoPrazo).length;
+        if (atrasadas) a.push({ nivel: "bad", titulo: "Pedidos fora do prazo de 48 horas", detalhe: `${atrasadas} pedido(s) ainda sem decisão passadas ${PRAZO_HORAS} horas do registo.`, ir: "licencas", filtro: "atrasadas" });
         const prep = licencas.filter((l) => l.estado === "EM_PREPARACAO").length;
-        if (prep && podeCadastrar) a.push({ nivel: "warn", titulo: "Licenças em preparação", detalhe: `${prep} licença(s) por concluir e marcar como disponíveis.`, ir: "licencas", filtro: "preparacao" });
-        // prazo normal da DPTC para tratar um pedido: 48 horas
-        const atrasadas = licencas.filter((l) => l.estado === "EM_PREPARACAO" && l.data_pedido && Date.now() - new Date(String(l.data_pedido).replace(" ", "T")).getTime() > 48 * 36e5).length;
-        if (atrasadas) a.push({ nivel: "bad", titulo: "Licenças fora do prazo de 48 horas", detalhe: `${atrasadas} licença(s) em preparação há mais de 48 horas.`, ir: "licencas", filtro: "preparacao" });
+        if (prep) a.push({ nivel: "warn", titulo: "Pedidos à espera de aprovação", detalhe: `${prep} pedido(s) aguardam o parecer do Chefe do DTS e o despacho do Director.`, ir: "licencas", filtro: "preparacao" });
+        const aut = licencas.filter((l) => l.estado === "AUTORIZADA").length;
+        if (aut && podeCadastrar) a.push({ nivel: "warn", titulo: "Licenças autorizadas por imprimir", detalhe: `${aut} licença(s) autorizada(s): imprima e marque como disponível para avisar o transportador.`, ir: "licencas", filtro: "autorizadas" });
         const expL = (s.licencasAExpirar || []).length;
         if (expL) a.push({ nivel: "warn", titulo: "Licenças a expirar", detalhe: `${expL} licença(s) terminam nos próximos 30 dias.`, ir: "licencas", filtro: "expirar" });
         const docs = s.veiculosDocumentos || [];
@@ -279,7 +292,7 @@
             ? "Faça a gestão das contas do pessoal e das cópias de segurança e acompanhe todo o licenciamento: transportadores, viaturas, rotas e licenças."
             : perfil === "Director"
                 ? "Acompanhe os transportadores, as licenças emitidas e a ocupação das rotas da província, e consulte os relatórios para a Direcção."
-                : "Registe os transportadores e as suas viaturas, faça a gestão das rotas e emita as licenças, acompanhando cada uma até à entrega ao transportador.";
+                : "Registe os transportadores, as viaturas e os pedidos de licença, registe a aprovação (parecer do Chefe do Departamento e despacho do Director, em 48 horas) e acompanhe cada licença até à entrega. Os relatórios para a Direcção estão em Relatórios.";
         const jaTemCargo = nome.toLowerCase().startsWith(cargo.toLowerCase());   // ex.: conta «Administrador do Sistema»
         return { titulo: `Seja bem-vindo(a), ${jaTemCargo ? nome : `${cargo} ${nome}`}`, texto };
     }
@@ -297,9 +310,10 @@
         $("kVeiculosSub").textContent = `${comLic} com licença entregue`;
         $("kValidas").textContent = s.entregues ?? 0;
         $("kValidasSub").textContent = `${licencas.filter((l) => l.estado === "ENTREGUE" && l.dias_para_expirar !== null && l.dias_para_expirar <= 30).length} a terminar em 30 dias`;
-        $("kDisponiveis").textContent = s.disponiveis ?? 0;
-        $("kDisponiveisSub").textContent = `${s.emPreparacao ?? 0} em preparação`;
-        const disp = s.disponiveis || 0;
+        $("kDisponiveis").textContent = s.emPreparacao || 0;
+        $("kDisponiveisSub").textContent = s.foraPrazo ? `${s.foraPrazo} fora do prazo de ${PRAZO_HORAS} h` : "aguardam aprovação (48 h)";
+        $("kDisponiveisSub").classList.toggle("txt-bad", !!s.foraPrazo);
+        const disp = (s.emPreparacao || 0) + (s.autorizadas || 0);
         const bl = $("badgeLicencas"); bl.hidden = !disp; bl.textContent = disp;
         const bn = $("badgeNotif"); bn.hidden = !s.notificacoesNaoEntregues; bn.textContent = s.notificacoesNaoEntregues || 0;
         $("heroAcoes").innerHTML = podeCadastrar
@@ -310,14 +324,15 @@
         const pct = rAtivas.length ? Math.round((rUso / rAtivas.length) * 100) : 0;
         $("anelOcupacao").style.setProperty("--p", pct); $("anelValor").textContent = rAtivas.length ? `${pct}%` : "—";
         $("anelTexto").textContent = rAtivas.length ? `${rUso} de ${rAtivas.length} rotas activas têm viaturas licenciadas.` : "Ainda não há rotas activas registadas.";
-        const fila = licencas.filter((l) => l.estado === "EM_PREPARACAO" || l.estado === "DISPONIVEL")
-            .sort((x, y) => (x.estado === "EM_PREPARACAO" ? 0 : 1) - (y.estado === "EM_PREPARACAO" ? 0 : 1) || x.id - y.id).slice(0, 8);
+        const ORDEM_FILA = { EM_PREPARACAO: 0, AUTORIZADA: 1, DISPONIVEL: 2 };
+        const fila = licencas.filter((l) => l.estado in ORDEM_FILA)
+            .sort((x, y) => (foraDoPrazo(y) - foraDoPrazo(x)) || ORDEM_FILA[x.estado] - ORDEM_FILA[y.estado] || x.id - y.id).slice(0, 8);
         $("tblFila").innerHTML = fila.length ? fila.map((l) => `<tr>
             <td><button type="button" class="op-linkbtn op-ref" data-ver-licenca="${l.id}">${esc(l.numero_oficial || l.referencia)}</button><small class="op-sub-ref">${esc(CURTO_LICENCA[l.tipo_licenca] || l.tipo_licenca)}</small></td>
             <td><strong>${esc(l.transportador_nome || "—")}</strong>${l.transportador_email ? "" : '<small class="op-sub-ref txt-bad">sem e-mail</small>'}</td>
             <td><span class="op-plate">${esc(l.matricula || "—")}</span><small class="op-sub-ref">${esc(l.rota_codigo || "")} ${esc(rotaTxt(l))}</small></td>
-            <td>${badge(l.estado)}</td>
-            <td class="td-acoes">${acaoPrincipal(l, true)}</td></tr>`).join("") : vazio(5, "Não há licenças em preparação nem por levantar.");
+            <td>${badge(l.estado)}${prazoHtml(l)}</td>
+            <td class="td-acoes">${acaoPrincipal(l, true)}</td></tr>`).join("") : vazio(5, "Não há pedidos em aprovação nem licenças por levantar.");
         const alertas = calcularAlertas();
         $("listaAlertas").innerHTML = (alertas.length ? alertas : [{ nivel: "ok", titulo: "Tudo em ordem", detalhe: "Sem prazos, documentos ou notificações por resolver." }])
             .map((x) => `<button type="button" class="op-alert ${x.nivel} op-alert-btn" ${x.ir ? `data-go="${x.ir}"` : ""} ${x.filtro ? `data-filtro-ir="${x.filtro}"` : ""} ${x.filtroV ? `data-filtro-v="${x.filtroV}"` : ""} ${x.filtroN ? `data-filtro-n="${x.filtroN}"` : ""}>${ic(x.nivel === "ok" ? "check-circle" : "alert")}<div><strong>${esc(x.titulo)}</strong><small>${esc(x.detalhe)}</small></div></button>`).join("");
@@ -564,29 +579,37 @@
     const FILTROS_LIC = {
         todas: () => true,
         preparacao: (l) => l.estado === "EM_PREPARACAO",
+        aprovacao: (l) => EM_APROVACAO.includes(l.estado),
+        atrasadas: foraDoPrazo,
+        autorizadas: (l) => l.estado === "AUTORIZADA",
         disponiveis: (l) => l.estado === "DISPONIVEL",
         validas: (l) => l.estado === "ENTREGUE",   // válida = já entregue ao transportador e dentro do prazo
         expirar: (l) => VIGENTES.includes(l.estado) && l.dias_para_expirar !== null && l.dias_para_expirar <= 30,
         expiradas: (l) => l.estado === "EXPIRADA",
-        historico: (l) => ["RENOVADA", "ANULADA"].includes(l.estado)
+        historico: (l) => ["RENOVADA", "ANULADA", "INDEFERIDA"].includes(l.estado)
     };
     const validadeLic = (l) => !l.validade ? '<span class="op-val na">—</span>'
         : VIGENTES.includes(l.estado) ? validade(l.validade) : `<span class="op-val na">${esc(fmtData(l.validade))}</span>`;
     // botão principal de cada licença conforme o estado (só para quem gere as licenças)
+    // passo seguinte de cada estado: [rótulo curto, estado de destino, estilo, ícone, rótulo longo]
+    const PASSO = {
+        EM_PREPARACAO: ["Aprovação", "APROVACAO", "op-btn-gold", "shield", "Registar aprovação"],
+        AUTORIZADA: ["Disponível", "DISPONIVEL", "op-btn-gold", "bell", "Marcar como disponível (notifica o transportador)"],
+        DISPONIVEL: ["Entregue", "ENTREGUE", "op-btn-ok", "check", "Registar entrega"]
+    };
     function acaoPrincipal(l, compacto = false) {
-        if (!podeCadastrar || (compacto && !['EM_PREPARACAO', 'DISPONIVEL'].includes(l.estado))) return btn("Ver", `data-ver-licenca="${l.id}"`);
-        if (compacto) return l.estado === "EM_PREPARACAO" ? btn("Disponível", `data-transitar-lista="DISPONIVEL" data-id="${l.id}"`, "op-btn-gold", "bell") : btn("Entregue", `data-transitar-lista="ENTREGUE" data-id="${l.id}"`, "op-btn-ok", "check");
-        if (l.estado === "EM_PREPARACAO") return btn("Disponível", `data-transitar-lista="DISPONIVEL" data-id="${l.id}"`, "op-btn-gold", "bell") + btn("Ver", `data-ver-licenca="${l.id}"`);
-        if (l.estado === "DISPONIVEL") return btn("Entregue", `data-transitar-lista="ENTREGUE" data-id="${l.id}"`, "op-btn-ok", "check") + btn("Ver", `data-ver-licenca="${l.id}"`);
-        return btn("Ver", `data-ver-licenca="${l.id}"`);
+        const p = PASSO[l.estado];
+        if (!podeCadastrar || !p) return btn("Ver", `data-ver-licenca="${l.id}"`);
+        const b = btn(p[0], `data-transitar-lista="${p[1]}" data-id="${l.id}"`, p[2], p[3]);
+        return compacto ? b : b + btn("Ver", `data-ver-licenca="${l.id}"`);
     }
 
     function acoesLicenca(l) {
-        const prim = !podeCadastrar ? "" : l.estado === "EM_PREPARACAO" ? acao("bell", "Marcar como disponível (notifica o transportador)", `data-transitar-lista="DISPONIVEL" data-id="${l.id}"`, "ouro")
-            : l.estado === "DISPONIVEL" ? acao("check", "Registar entrega", `data-transitar-lista="ENTREGUE" data-id="${l.id}"`, "ok-cheio") : "";
+        const p = PASSO[l.estado];
+        const prim = podeCadastrar && p ? acao(p[3], p[4], `data-transitar-lista="${p[1]}" data-id="${l.id}"`, p[1] === "ENTREGUE" ? "ok-cheio" : "ouro") : "";
         return acoes(prim, acao("eye", "Ver licença", `data-ver-licenca="${l.id}"`),
-            VIGENTES.includes(l.estado) && acao("download", "Baixar a licença em PDF (para imprimir)", `data-pdf="${l.id}"`),
-            podeCadastrar && !["RENOVADA", "ANULADA"].includes(l.estado) && acao("edit", "Editar", `data-editar-licenca="${l.id}"`),
+            IMPRIMIVEIS.includes(l.estado) && acao("download", "Baixar a licença em PDF (para imprimir)", `data-pdf="${l.id}"`),
+            podeCadastrar && !["RENOVADA", "ANULADA", "INDEFERIDA"].includes(l.estado) && acao("edit", "Editar", `data-editar-licenca="${l.id}"`),
             podeCadastrar && l.estado !== "RENOVADA" && acao("trash", "Eliminar", `data-apagar-licenca="${l.id}"`, "perigo"));
     }
     function renderLicencas() {
@@ -594,7 +617,7 @@
         const lista = licencas.filter((l) => (FILTROS_LIC[filtros.lic] || FILTROS_LIC.todas)(l) && (!tipo || l.tipo_licenca === tipo) &&
             contem(t, l.numero_oficial, l.referencia, l.matricula, l.transportador_nome, l.transportador_nuit, l.rota_codigo, rotaTxt(l)));
         const c = (k) => licencas.filter(FILTROS_LIC[k]).length;
-        [["clTodas", "todas"], ["clPreparacao", "preparacao"], ["clDisponiveis", "disponiveis"], ["clValidas", "validas"], ["clExpirar", "expirar"], ["clExpiradas", "expiradas"], ["clHistorico", "historico"]].forEach(([id, k]) => { $(id).textContent = c(k); });
+        [["clTodas", "todas"], ["clPreparacao", "preparacao"], ["clAtrasadas", "atrasadas"], ["clAutorizadas", "autorizadas"], ["clDisponiveis", "disponiveis"], ["clValidas", "validas"], ["clExpirar", "expirar"], ["clExpiradas", "expiradas"], ["clHistorico", "historico"]].forEach(([id, k]) => { $(id).textContent = c(k); });
         document.querySelectorAll("[data-fl]").forEach((b) => b.classList.toggle("is-on", b.dataset.fl === filtros.lic));
         contagem("cntLicencas", lista.length, licencas.length);
         $("tblLicencas").innerHTML = lista.length ? lista.map((l) => `<tr>
@@ -630,13 +653,12 @@
                     ${campo("aValidadeData", "Válida até", livro ? input("aValidadeData", "", 'type="date"') : '<input id="aValidadeData" type="text" readonly value="Escolha o tipo de licença" class="op-calc">', { ajuda: livro ? "Como está no livro. Vazio: calculada pelo tipo." : '<span id="aValidadeAjuda">Calculada pelo sistema: data de emissão + prazo do tipo de licença.</span>' })}
                     ${campo("aAssinada", "Assinada por", input("aAssinada", "", 'maxlength="150" placeholder="Director Provincial"'))}
                 </div></div>
-                <div class="op-form-section"><h4>Situação</h4>
+                ${livro ? `<div class="op-form-section"><h4>Situação</h4>
                     <div class="op-escolha">
-                        ${livro ? "" : '<label><input type="radio" name="aEstado" value="EM_PREPARACAO" checked><span><strong>Em preparação</strong><small>A licença vai ser impressa e assinada.</small></span></label>'}
                         <label><input type="radio" name="aEstado" value="DISPONIVEL"><span><strong>Disponível para levantamento</strong><small>O transportador é notificado agora.</small></span></label>
-                        <label><input type="radio" name="aEstado" value="ENTREGUE"${livro ? " checked" : ""}><span><strong>Já entregue</strong><small>O transportador já tem a licença.</small></span></label>
+                        <label><input type="radio" name="aEstado" value="ENTREGUE" checked><span><strong>Já entregue</strong><small>O transportador já tem a licença.</small></span></label>
                     </div>
-                </div>
+                </div>` : `<div class="op-aviso info">${ic("clock")}<div><strong>Circuito de aprovação (prazo: ${PRAZO_HORAS} horas)</strong><small>O pedido fica <b>Em análise</b> até registar a aprovação: o <b>parecer do Chefe do Departamento dos Transportes e Segurança</b> e o <b>despacho do Director Provincial</b>. Só depois da autorização a licença se imprime e se entrega.</small></div></div>`}
                 <div class="op-form-section" id="aOcasional" hidden><h4>Viagem ocasional (7 dias)</h4><div class="op-grid">
                     ${campo("oFinalidade", "Finalidade", input("oFinalidade", "", 'maxlength="200" placeholder="ex: excursão escolar"'))}
                     ${campo("oParticipantes", "Participantes", input("oParticipantes", "", 'maxlength="200"'))}
@@ -739,8 +761,8 @@
         abrirLicenca(r.licencaId);
     }
 
-    const EVENTOS = { REGISTADA: ["Registada", "info"], REGISTO_LIVRO: ["Registada a partir dos livros", "info"], DISPONIVEL: ["Disponível para levantamento", "warn"], ENTREGUE: ["Entregue ao transportador", "ok"], ANULADA: ["Anulada", "bad"], RENOVADA: ["Substituída por renovação", "na"], EDITADA: ["Dados corrigidos", "info"] };
-    const AVISOS = { EM_PREPARACAO: "Licença em preparação", DISPONIVEL: "Licença disponível", EXPIRA: "Licença a expirar", EXPIRADA: "Licença expirada", ANULADA: "Licença anulada", RENOVADA: "Renovação" };
+    const EVENTOS = { AUTORIZADA: ["Autorizada (parecer do Chefe do DTS e despacho do Director)", "ok"], INDEFERIDA: ["Indeferida", "bad"], REGISTADA: ["Registada", "info"], REGISTO_LIVRO: ["Registada a partir dos livros", "info"], DISPONIVEL: ["Disponível para levantamento", "warn"], ENTREGUE: ["Entregue ao transportador", "ok"], ANULADA: ["Anulada", "bad"], RENOVADA: ["Substituída por renovação", "na"], EDITADA: ["Dados corrigidos", "info"] };
+    const AVISOS = { EM_PREPARACAO: "Pedido em análise", INDEFERIDA: "Pedido indeferido", DISPONIVEL: "Licença disponível", EXPIRA: "Licença a expirar", EXPIRADA: "Licença expirada", ANULADA: "Licença anulada", RENOVADA: "Renovação" };
     const RESULTADO = { ENVIADA: ["Enviada", "ok"], FALHOU: ["Falhou", "bad"], SEM_CONTACTO: ["Sem e-mail — contactar por telefone", "warn"] };
     const badgeRes = (e) => { const [r, k] = RESULTADO[e] || [e, "na"]; return `<span class="op-badge ${k}">${esc(r)}</span>`; };
 
@@ -750,23 +772,28 @@
         janela = { tipo: "licenca", id: Number(id) }; licencaAberta = l;
         const e = l.estado, vigente = VIGENTES.includes(e);
         const podeRenovar = podeCadastrar && l.tipo_licenca !== "Transporte Ocasional" && (e === "EXPIRADA" || (["ENTREGUE", "DISPONIVEL"].includes(e) && l.dias_para_expirar !== null && l.dias_para_expirar <= DIAS_RENOVACAO));
-        const podeNotificar = podeCadastrar && (e === "DISPONIVEL" || e === "EXPIRADA" || e === "ANULADA" || (e === "ENTREGUE" && l.dias_para_expirar !== null && l.dias_para_expirar <= DIAS_RENOVACAO));
+        const podeNotificar = podeCadastrar && (e === "DISPONIVEL" || e === "INDEFERIDA" || EM_APROVACAO.includes(e) || e === "AUTORIZADA" || e === "EXPIRADA" || e === "ANULADA" || (e === "ENTREGUE" && l.dias_para_expirar !== null && l.dias_para_expirar <= DIAS_RENOVACAO));
         const o = l.ocasional;
         const carga = l.tipo_veiculo === "Camiao" ? (l.carga_liquida ? `${l.carga_liquida} t` : "—") : (l.capacidade ? `${l.capacidade} lugares` : "—");
         const principal = [], secundarias = [], perigo = [];
-        if (podeCadastrar && e === "EM_PREPARACAO") principal.push(btn("Marcar como disponível", 'data-transitar="DISPONIVEL"', "op-btn-gold", "bell"));
-        if (podeCadastrar && e === "DISPONIVEL") principal.push(btn("Registar entrega", 'data-transitar="ENTREGUE"', "op-btn-ok", "check"));
-        if (podeCadastrar && e === "EM_PREPARACAO") secundarias.push(btn("Já foi entregue", 'data-transitar="ENTREGUE"', "op-btn-line", "check"));
-        if (vigente) secundarias.push(btn("Baixar licença (PDF)", `data-pdf="${l.id}"`, "op-btn-line", "download"));
+        if (podeCadastrar && PASSO[e]) principal.push(btn(PASSO[e][4], `data-transitar="${PASSO[e][1]}"`, PASSO[e][2], PASSO[e][3]));
+        if (podeCadastrar && e === "AUTORIZADA") secundarias.push(btn("Já foi entregue", 'data-transitar="ENTREGUE"', "op-btn-line", "check"));
+        if (IMPRIMIVEIS.includes(e)) secundarias.push(btn("Baixar licença (PDF)", `data-pdf="${l.id}"`, "op-btn-line", "download"));
         if (podeNotificar) secundarias.push(btn("Notificar novamente", `data-notificar="${l.id}"`, "op-btn-line", "bell"));
         if (podeRenovar) secundarias.push(btn("Renovar", `data-renovar="${l.id}"`, "op-btn-line", "refresh"));
-        if (podeCadastrar && !["RENOVADA", "ANULADA"].includes(l.estado)) secundarias.push(btn("Editar dados", `data-editar-licenca="${l.id}"`, "op-btn-line", "edit"));
+        if (podeCadastrar && !["RENOVADA", "ANULADA", "INDEFERIDA"].includes(l.estado)) secundarias.push(btn("Editar dados", `data-editar-licenca="${l.id}"`, "op-btn-line", "edit"));
         if (podeCadastrar && vigente) perigo.push(btn("Anular licença", 'data-transitar="ANULADA"', "op-btn-perigo", "x"));
         if (podeCadastrar && l.estado !== "RENOVADA") perigo.push(btn("Eliminar", `data-apagar-licenca="${l.id}"`, "op-btn-perigo", "trash"));
         const acoes = [...principal, ...secundarias];
         let aviso = "";
         if (e === "DISPONIVEL") aviso = `<div class="op-aviso warn">${ic("bell")}<div><strong>À espera de ser levantada</strong><small>Disponível desde ${esc(fmtHora(l.data_disponivel))}. Quando o transportador a levantar, clique em “Registar entrega”.</small></div></div>`;
-        else if (e === "EM_PREPARACAO") aviso = `<div class="op-aviso info">${ic("file")}<div><strong>Em preparação</strong><small>Imprima a licença e recolha a assinatura. Quando estiver pronta, marque-a como disponível: o transportador recebe o aviso.</small></div></div>`;
+        else if (EM_APROVACAO.includes(e)) {
+            const atras = foraDoPrazo(l), h = l.horas_restantes;
+            const prazo = h === null || h === undefined ? "" : atras ? ` Passaram ${horasTxt(h)} do prazo de ${PRAZO_HORAS} horas.` : ` Faltam ${horasTxt(h)} para o fim do prazo de ${PRAZO_HORAS} horas (${fmtHora(l.prazo_limite)}).`;
+            aviso = `<div class="op-aviso ${atras ? "bad" : "info"}">${ic("clock")}<div><strong>Em análise: aguarda a aprovação</strong><small>Com o parecer do Chefe do DTS e o despacho do Director assinados, carregue em “Registar aprovação” (autorizada ou indeferida).${esc(prazo)}</small></div></div>`;
+        }
+        else if (e === "AUTORIZADA") aviso = `<div class="op-aviso warn">${ic("file")}<div><strong>Autorizada pelo Director</strong><small>Imprima a licença (PDF) e, quando estiver pronta, marque-a como disponível: o transportador recebe o aviso.</small></div></div>`;
+        else if (e === "INDEFERIDA") aviso = `<div class="op-aviso bad">${ic("x")}<div><strong>Pedido indeferido</strong><small>Motivo: ${esc(l.parecer_texto || l.despacho_texto || l.parecer_chefe || "—")}. A viatura fica livre para um novo pedido.</small></div></div>`;
         else if (vigente && l.dias_para_expirar !== null && l.dias_para_expirar <= DIAS_RENOVACAO) aviso = `<div class="op-aviso warn">${ic("alert")}<div><strong>Termina em ${l.dias_para_expirar} dia(s)</strong><small>Já pode registar a renovação (mantém o mesmo número).</small></div></div>`;
         else if (e === "ANULADA" && l.parecer_texto) aviso = `<div class="op-aviso bad">${ic("x")}<div><strong>Licença anulada</strong><small>Motivo: ${esc(l.parecer_texto)}</small></div></div>`;
         const hist = (l.historico || []).map((h) => { const [r, k] = EVENTOS[h.decisao] || [h.decisao, "info"]; return `<li><span class="op-tl-dot ${k}"></span><div><strong>${esc(r)}</strong><small>${esc(h.utilizador || "Sistema")} · ${esc(fmtHora(h.criado_em))}</small>${h.parecer_texto ? `<p>${esc(h.parecer_texto)}</p>` : ""}</div></li>`; }).join("");
@@ -776,10 +803,14 @@
         abrirJanela({
             titulo: `Licença ${l.numero_oficial || l.referencia}`, largo: true,
             sub: `${l.tipo_licenca} · ${l.origem === "LIVRO" ? "registada a partir dos livros" : l.tipo_pedido === "PRORROGACAO" ? "renovação" : "licença inicial"}`,
-            corpo: `<div class="op-lic-topo">${badge(e)}${l.validade ? `<span class="op-lic-val">Válida de <b>${esc(fmtData(l.data_emissao))}</b> a <b>${esc(fmtData(l.validade))}</b></span>` : ""}</div>
+            corpo: `<div class="op-lic-topo">${badge(e)}${l.validade && e !== "INDEFERIDA" ? `<span class="op-lic-val">${EM_APROVACAO.includes(e) ? "Validade prevista" : "Válida"} de <b>${esc(fmtData(l.data_emissao))}</b> a <b>${esc(fmtData(l.validade))}</b></span>` : ""}</div>
                 ${aviso}${acoes.length ? `<div class="op-ficha-acoes">${acoes.join("")}</div>` : ""}
                 <nav class="op-lic-tabs" role="tablist">${abas.map(([k, r], i) => `<button type="button" role="tab" class="op-lic-tab${i ? "" : " on"}" data-lic-tab="${k}">${r}</button>`).join("")}</nav>
-                ${painel("resumo", `<h4 class="op-sec-tit">${ic("file")}Licença</h4>${dl([
+                ${painel("resumo", `${l.origem === "LIVRO" ? "" : `<h4 class="op-sec-tit">${ic("shield")}Aprovação</h4>${dl([
+                    ["Prazo (48 h)", l.prazo_limite ? esc(`${fmtHora(l.prazo_limite)}${l.prazo_cumprido === true ? " · decidido dentro do prazo" : l.prazo_cumprido === false ? " · decidido fora do prazo" : foraDoPrazo(l) ? " · ultrapassado" : ""}`) : ""],
+                    ["Parecer do Chefe do DTS", l.parecer_em ? (l.parecer_chefe ? esc(l.parecer_chefe) : "Sem observações") : '<span class="op-val na">Por registar</span>'],
+                    ["Despacho do Director", l.despacho_em ? `${esc(l.estado === "INDEFERIDA" ? "Indeferido" : "Autorizado")} · ${esc(fmtData(l.data_despacho))}${l.director_nome ? ` · ${esc(l.director_nome)}` : ""}${l.despacho_texto ? `<br><small>${esc(l.despacho_texto)}</small>` : ""}${l.despacho_por_nome ? `<br><small>registado por ${esc(l.despacho_por_nome)}</small>` : ""}` : '<span class="op-val na">Por registar</span>']])}`}
+                    <h4 class="op-sec-tit">${ic("file")}Licença</h4>${dl([
                     ["N.º oficial", `<span class="op-ref op-lic-num">${esc(l.numero_oficial || "—")}</span>`], ["Tipo", esc(l.tipo_licenca)],
                     ["Assinada por", esc(l.director_nome || "")],
                     ["Entregue", l.data_entrega ? esc(`${fmtData(l.data_entrega)}${l.entregue_a ? ` · ${l.entregue_a}` : ""}`) : ""],
@@ -852,6 +883,7 @@
 
     async function transitar(id, estado, { reabrir = true } = {}) {
         if (!id) return;
+        if (estado === "APROVACAO") { formDecisao(id, { reabrir }); return; }
         const corpo = { estado };
         if (estado === "ANULADA") {
             const m = await pedirTexto({ titulo: "Anular a licença", texto: "A viatura deixa de estar autorizada na rota. O motivo fica no histórico e é comunicado ao transportador.", rotulo: "Motivo da anulação", botao: "Anular licença" });
@@ -865,6 +897,43 @@
             await carregarTudo();
             if (reabrir) abrirLicenca(id);
         } catch (e) { toast(e.message, "erro"); }
+    }
+    // Aprovação num só passo: parecer do Chefe do DTS (1.ª instância) e despacho do Director Provincial (última instância),
+    // registados pelo funcionário a partir dos documentos assinados
+    async function formDecisao(id, { reabrir = true } = {}) {
+        let l = licencas.find((x) => x.id === Number(id));
+        try { l = await api(`licencas/${id}`); } catch (_) { /* usa a lista */ }
+        if (!l) return;
+        abrirJanela({
+            titulo: `Registar aprovação — ${l.numero_oficial || l.referencia}`,
+            sub: `${l.transportador_nome || ""} · ${l.matricula || ""} · ${CURTO_LICENCA[l.tipo_licenca] || l.tipo_licenca}${l.horas_restantes !== null && l.horas_restantes !== undefined ? ` · ${l.horas_restantes < 0 ? `atrasada ${horasTxt(l.horas_restantes)}` : `faltam ${horasTxt(l.horas_restantes)} do prazo`}` : ""}`,
+            corpo: `<form id="fDecisao" data-id="${l.id}" data-reabrir="${reabrir ? 1 : ""}" novalidate>
+                <div class="op-form-section"><h4>Decisão do Director</h4>
+                    <div class="op-escolha">
+                        <label><input type="radio" name="dDecisao" value="AUTORIZADA" checked><span><strong>Autorizada</strong><small>A licença pode ser impressa e entregue.</small></span></label>
+                        <label><input type="radio" name="dDecisao" value="INDEFERIDA"><span><strong>Indeferida</strong><small>O transportador é avisado com o motivo.</small></span></label>
+                    </div>
+                    <div class="op-grid">
+                        ${campo("dParecer", "Parecer do Chefe do DTS", `<textarea id="dParecer" rows="2" maxlength="1000" placeholder="ex: Documentação conforme. Parecer favorável."></textarea>`, { largo: true })}
+                        ${campo("dData", "Data do despacho", input("dData", hoje(), `type="date" max="${hoje()}"`))}
+                        ${campo("dDirector", "Director Provincial", input("dDirector", l.director_nome || "", 'maxlength="150" placeholder="nome de quem assinou"'))}
+                        ${campo("dTexto", "Despacho / motivo", `<textarea id="dTexto" rows="2" maxlength="1000" placeholder="Obrigatório se for indeferida (o motivo é enviado ao transportador)."></textarea>`, { largo: true })}
+                    </div>
+                </div>
+                <div class="op-form-foot"><button type="button" class="op-btn op-btn-line" data-fechar-modal>Cancelar</button><button type="submit" class="op-btn op-btn-gold">${ic("check")}Registar aprovação</button></div>
+            </form>`
+        });
+    }
+    async function guardarDecisao(f) {
+        const novo = (f.querySelector('input[name="dDecisao"]:checked') || {}).value, texto = $("dTexto").value.trim();
+        const corpo = { estado: novo, parecer: $("dParecer").value.trim(), dataDespacho: $("dData").value, director: $("dDirector").value };
+        if (novo === "INDEFERIDA") { if (texto.length < 5) throw new ErroApi("Escreva o motivo do indeferimento (mínimo 5 caracteres): é comunicado ao transportador."); corpo.motivo = texto; }
+        else corpo.despacho = texto;
+        if (novo === "INDEFERIDA" && !(await confirmar("Registar o indeferimento? O transportador é avisado e a viatura fica livre para um novo pedido."))) return;
+        const r = await enviar(`licencas/${f.dataset.id}/estado`, "PATCH", corpo);
+        toast(r.mensagem || "Aprovação registada.", r.notificacao && r.notificacao.estado !== "ENVIADA" ? "aviso" : "sucesso");
+        await carregarTudo();
+        if (f.dataset.reabrir) abrirLicenca(f.dataset.id); else fecharJanela();
     }
     // Entrega da licença: regista quem levantou e em que data
     async function formEntrega(id, { reabrir = true } = {}) {
@@ -923,6 +992,11 @@
     }
     // Relatórios em PDF (gerados no servidor)
     async function baixarRelatorio(tipo, botao, extra = {}) {
+        if (botao && botao.dataset.relPeriodo) {
+            const de = $("relDe") && $("relDe").value, ate = $("relAte") && $("relAte").value;
+            if (de) extra.de = de; if (ate) extra.ate = ate;
+            if (de && ate && de > ate) { toast("A data «De» tem de ser anterior à data «Até».", "aviso"); return; }
+        }
         const qs = new URLSearchParams({ tipo, ...extra });
         if (botao) { botao.disabled = true; botao.classList.add("is-a-gerar"); }
         try {
@@ -1083,12 +1157,13 @@
             <div class="op-rep-cabecalho"><strong>DPTC Cabo Delgado · SIGETRAN</strong><span>Relatório de ${esc(new Date().toLocaleDateString("pt-PT", { day: "numeric", month: "long", year: "numeric" }))}</span></div>
             <div class="op-sumario">${sumario([
                 ["Transportadores", s.transportadores, "brown", "users"], ["Veículos", s.veiculos, "green", "truck"],
-                ["Licenças entregues", s.entregues, "violet", "shield"], ["Rotas activas", `${s.rotasAtivas}/${s.rotas}`, "amber", "map"]
+                ["Licenças entregues", s.entregues, "violet", "shield"], ["Rotas activas", `${s.rotasAtivas}/${s.rotas}`, "amber", "map"],
+                ["Em análise", s.emPreparacao || 0, "brown", "clock"], ["Fora do prazo de 48 h", s.foraPrazo || 0, s.foraPrazo ? "red" : "green", "alert"]
             ])}</div>
             ${grafMes}
             <div class="op-rep-grid">
                 <section class="op-card"><div class="op-card-head"><div><h3>${ic("chart")}Licenças por estado</h3><p>Todas as licenças registadas (${s.licencasTotal}).</p></div></div>${barras(s.licencasPorEstado, (k) => (ESTADOS[k] || {}).rotulo || k, (k) => (ESTADOS[k] || {}).classe || "info")}</section>
-                <section class="op-card"><div class="op-card-head"><div><h3>${ic("file")}Licenças activas por tipo</h3><p>Em preparação, por levantar e entregues.</p></div></div>${barras(s.licencasPorTipo, (k) => CURTO_LICENCA[k] || k)}</section>
+                <section class="op-card"><div class="op-card-head"><div><h3>${ic("file")}Licenças activas por tipo</h3><p>Em aprovação, autorizadas, por levantar e entregues.</p></div></div>${barras(s.licencasPorTipo, (k) => CURTO_LICENCA[k] || k)}</section>
                 <section class="op-card"><div class="op-card-head"><div><h3>${ic("map")}Licenças válidas por distrito</h3><p>Distrito do transportador.</p></div></div>${barras(s.licencasPorDistrito)}</section>
                 <section class="op-card"><div class="op-card-head"><div><h3>${ic("users")}Transportadores por distrito</h3><p>Cadastro da DPTC.</p></div></div>${barras(s.transportadoresPorDistrito)}</section>
                 <section class="op-card"><div class="op-card-head"><div><h3>${ic("truck")}Ocupação das rotas</h3><p>Veículos com licença válida por rota.</p></div></div><ul class="op-ranking">${topRotas}</ul></section>
@@ -1196,11 +1271,13 @@
     const AJUDA = [
         ["Registar um transportador", ["Abra <b>Transportadores</b> e carregue em <b>Novo transportador</b>.", "Preencha o nome (obrigatório), o NUIT, o n.º do documento e os contactos a partir do processo.", "Marque os <b>documentos apresentados</b>. Os que faltam aparecem na ficha.", "Carregue em <b>Registar transportador</b>."]],
         ["Registar uma viatura", ["Abra a ficha do transportador e carregue em <b>Adicionar veículo</b> (ou use <b>Veículos → Novo veículo</b>).", "Preencha a matrícula, o tipo, a marca, o modelo e a lotação (ou a carga, nos camiões).", "Indique as validades da <b>inspecção</b> e do <b>seguro</b>: são exigidas para atribuir rota."]],
-        ["Registar uma licença (atribuir rota)", ["Carregue em <b>Registar licença</b> (no painel, na ficha do transportador ou em Licenças).", "Escolha o transportador, a viatura, o tipo de licença e a <b>rota</b>.", "O sistema dá o número oficial e calcula a validade. A licença fica <b>Em preparação</b>.", "Imprima a licença (botão <b>PDF</b> no detalhe da licença) e leve-a a assinar."]],
-        ["Avisar o transportador e entregar a licença", ["Com a licença assinada, carregue no sino <b>Disponível</b>: o transportador recebe um e-mail.", "Quando ele vier, carregue no visto <b>Entregue</b> e escreva o nome de quem levantou."]],
+        ["Registar um pedido de licença (atribuir rota)", ["Carregue em <b>Registar licença</b> (no painel, na ficha do transportador ou em Licenças).", "Escolha o transportador, a viatura, o tipo de licença e a <b>rota</b>.", "O sistema dá o número oficial e calcula a validade. O pedido fica <b>Em análise</b> e começa a contar o prazo de <b>48 horas</b>."]],
+        ["Registar a aprovação", ["Com o parecer do Chefe do DTS e o despacho do Director assinados, abra o pedido e carregue em <b>Registar aprovação</b>.", "Escreva o parecer do Chefe, a data do despacho e o nome do Director.", "<b>Autorizada</b>: a licença pode ser impressa (botão <b>PDF</b>). <b>Indeferida</b>: escreva o motivo; o transportador é avisado."]],
+        ["Avisar o transportador e entregar a licença", ["Com a licença autorizada e impressa, carregue no sino <b>Disponível</b>: o transportador recebe um e-mail.", "Quando ele vier, carregue no visto <b>Entregue</b> e escreva o nome de quem levantou."]],
+        ["Cumprir o prazo de 48 horas", ["No painel, o cartão <b>Em aprovação</b> mostra os pedidos em análise e quantos passaram do prazo.", "Em Licenças, o filtro <b>Fora das 48 h</b> lista os atrasados; em cada pedido aparece o tempo que falta."]],
         ["Renovar ou anular uma licença", ["Abra a licença (ícone do olho).", "<b>Renovar</b>: aparece nos últimos dias de validade; mantém o mesmo número.", "<b>Anular</b>: escreva o motivo; o transportador é avisado e a rota fica livre."]],
         ["Encontrar uma informação depressa", ["Use a <b>Consulta rápida</b>: escreva a matrícula, o nome, o NUIT ou o n.º da licença.", "Nas listas, use a caixa de pesquisa e os filtros (por exemplo, \"A expirar\")."]],
-        ["Tirar relatórios", ["Abra <b>Relatórios</b> e carregue em <b>Baixar PDF</b> no relatório que precisa.", "O ficheiro fica na pasta <b>Transferências</b> do computador."]],
+        ["Tirar relatórios para a Direcção", ["Abra <b>Relatórios</b>. Os chefes (perfil Funcionário) vêem e baixam todos os relatórios.", "Escolha o período (<b>De</b> / <b>Até</b>) para os relatórios de passageiros e carga, licenças emitidas e prazo.", "Carregue em <b>Baixar PDF</b>: o ficheiro fica na pasta <b>Transferências</b> do computador."]],
         ["Corrigir ou eliminar um registo", ["Em qualquer tabela: o botão do lápis <b>edita</b> e o do caixote do lixo <b>elimina</b> (pede confirmação).", "Para retirar uma licença válida de circulação, prefira <b>Anular</b> a eliminar."]],
         ["Letra pequena?", ["Use os botões <b>A−</b> e <b>A+</b> no topo do ecrã. O computador lembra-se da escolha."]],
         ["Cópias de segurança (Administrador)", ["Abra <b>Cópias de segurança</b> e carregue em <b>Fazer cópia agora</b>.", "Copie o ficheiro para um disco externo ou pen, pelo menos uma vez por semana.", "Em caso de avaria, use <b>Repor dados</b> com esse ficheiro."]]
@@ -1399,7 +1476,7 @@
     const confirmar = (texto) => dialogo({ titulo: "Confirmar", texto });
     const pedirTexto = (o) => dialogo({ ...o, comTexto: true });
 
-    const FORMULARIOS = { fTransportador: guardarTransportador, fVeiculo: guardarVeiculo, fLicenca: guardarLicenca, fRota: guardarRota, fUtilizador: guardarUtilizador, fSenha: guardarSenha, fLicencaEd: guardarLicencaEd, fEntrega: guardarEntrega };
+    const FORMULARIOS = { fTransportador: guardarTransportador, fVeiculo: guardarVeiculo, fLicenca: guardarLicenca, fRota: guardarRota, fUtilizador: guardarUtilizador, fSenha: guardarSenha, fLicencaEd: guardarLicencaEd, fEntrega: guardarEntrega, fDecisao: guardarDecisao };
 
     /* ======================= Tempo real ======================= */
     let temporizador = null;

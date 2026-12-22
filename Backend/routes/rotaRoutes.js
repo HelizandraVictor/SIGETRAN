@@ -73,7 +73,7 @@ function registar(app, { db, verificarToken, exigirPerfil }) {
             const [rows] = await db.execute(
                 `SELECT r.id, r.codigo, r.origem, r.destino, r.distancia, r.tipo, r.requer_transporte_maritimo, r.observacoes_ine, r.estado,
                         r.estado_vias, r.fluxo_passageiros, r.seguranca, r.trecho_registado, r.limite_veiculos,
-                        (SELECT COUNT(*) FROM licencas l WHERE l.rota_id = r.id AND l.estado IN ('EM_PREPARACAO', 'DISPONIVEL', 'ENTREGUE') AND (l.validade IS NULL OR l.validade >= CURDATE())) AS veiculos_licenciados,
+                        (SELECT COUNT(*) FROM licencas l WHERE l.rota_id = r.id AND l.estado IN ${require('../rules').SQL_ESTADOS_VIGENTES} AND (l.validade IS NULL OR l.validade >= CURDATE())) AS veiculos_licenciados,
                         (SELECT COUNT(*) FROM licencas l WHERE l.rota_id = r.id AND l.estado = 'EM_PREPARACAO') AS pedidos_pendentes
                  FROM rotas r ORDER BY r.codigo`
             );
@@ -94,7 +94,7 @@ function registar(app, { db, verificarToken, exigirPerfil }) {
             const [rows] = await db.execute(
                 `SELECT l.id AS licenca_id, l.numero_oficial, l.tipo_licenca, l.validade, l.estado, v.matricula, v.tipo AS tipo_veiculo, v.capacidade, t.id AS transportador_id, t.nome AS transportador_nome
                  FROM licencas l LEFT JOIN veiculos v ON v.id = l.veiculo_id LEFT JOIN transportadores t ON t.id = l.transportador_id
-                 WHERE l.rota_id = ? AND l.estado IN ('EM_PREPARACAO', 'DISPONIVEL', 'ENTREGUE') AND (l.validade IS NULL OR l.validade >= CURDATE())
+                 WHERE l.rota_id = ? AND l.estado IN ${require('../rules').SQL_ESTADOS_VIGENTES} AND (l.validade IS NULL OR l.validade >= CURDATE())
                  ORDER BY t.nome, v.matricula`, [Number(req.params.id)]);
             res.json(rows.map((r) => ({ ...r, validade: dia(r.validade) || null })));
         } catch (err) {
@@ -151,7 +151,7 @@ function registar(app, { db, verificarToken, exigirPerfil }) {
             const [ex] = await db.execute('SELECT codigo, origem, destino FROM rotas WHERE id = ?', [id]);
             if (!ex[0]) return res.status(404).json({ mensagem: 'Rota não encontrada.' });
             const [[vig], [tot]] = await Promise.all([
-                db.execute("SELECT COUNT(*) AS n FROM licencas WHERE rota_id = ? AND estado IN ('EM_PREPARACAO', 'DISPONIVEL', 'ENTREGUE') AND (validade IS NULL OR validade >= CURDATE())", [id]),
+                db.execute(`SELECT COUNT(*) AS n FROM licencas WHERE rota_id = ? AND estado IN ${require('../rules').SQL_ESTADOS_VIGENTES} AND (validade IS NULL OR validade >= CURDATE())`, [id]),
                 db.execute('SELECT COUNT(*) AS n FROM licencas WHERE rota_id = ?', [id])
             ]);
             if (Number(vig[0].n)) return res.status(409).json({ mensagem: `A rota ${ex[0].codigo} tem ${vig[0].n} viatura(s) com licença em vigor. Desactive a rota, ou mude a rota dessas licenças, antes de a eliminar.` });

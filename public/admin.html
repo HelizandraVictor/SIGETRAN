@@ -9,7 +9,7 @@
     <title>SIGETRAN | DPTC Cabo Delgado</title>
     <link rel="icon" href="images/emblema-96.png">
     <link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin.woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=2.3">
+    <link rel="stylesheet" href="style.css?v=2.6">
 </head>
 <body class="op-body menu-recolhido">
 
@@ -134,14 +134,14 @@
                         <div class="op-kpi tone-brown" data-go="transportadores" role="button" tabindex="0"><div class="op-kpi-icon"><svg class="ic"><use href="#i-users"/></svg></div><div class="op-kpi-body"><span class="op-kpi-label">Transportadores</span><b class="op-kpi-value" id="kTransportadores">0</b><span class="op-kpi-hint" id="kTransportadoresSub">registados</span></div></div>
                         <div class="op-kpi tone-green" data-go="veiculos" role="button" tabindex="0"><div class="op-kpi-icon"><svg class="ic"><use href="#i-truck"/></svg></div><div class="op-kpi-body"><span class="op-kpi-label">Viaturas registadas</span><b class="op-kpi-value" id="kVeiculos">0</b><span class="op-kpi-hint" id="kVeiculosSub">na frota provincial</span></div></div>
                         <div class="op-kpi tone-violet" data-go="licencas" data-filtro-ir="validas" role="button" tabindex="0"><div class="op-kpi-icon"><svg class="ic"><use href="#i-shield"/></svg></div><div class="op-kpi-body"><span class="op-kpi-label">Licenças entregues</span><b class="op-kpi-value" id="kValidas">0</b><span class="op-kpi-hint" id="kValidasSub">em circulação</span></div></div>
-                        <div class="op-kpi tone-amber" data-go="licencas" data-filtro-ir="disponiveis" role="button" tabindex="0"><div class="op-kpi-icon"><svg class="ic"><use href="#i-bell"/></svg></div><div class="op-kpi-body"><span class="op-kpi-label">Por levantar</span><b class="op-kpi-value" id="kDisponiveis">0</b><span class="op-kpi-hint" id="kDisponiveisSub">transportador notificado</span></div></div>
+                        <div class="op-kpi tone-amber" data-go="licencas" data-filtro-ir="aprovacao" role="button" tabindex="0"><div class="op-kpi-icon"><svg class="ic"><use href="#i-clock"/></svg></div><div class="op-kpi-body"><span class="op-kpi-label">Em aprovação</span><b class="op-kpi-value" id="kDisponiveis">0</b><span class="op-kpi-hint" id="kDisponiveisSub">aguardam aprovação (48 h)</span></div></div>
                     </section>
 
                     <div class="op-split">
                         <div class="op-col">
                             <div class="op-card">
                                 <div class="op-card-head">
-                                    <div><h3><svg class="ic"><use href="#i-file"/></svg><span id="tituloFila">Licenças em curso</span></h3><p id="subFila">Em preparação ou disponíveis para levantamento.</p></div>
+                                    <div><h3><svg class="ic"><use href="#i-file"/></svg><span id="tituloFila">Licenças em curso</span></h3><p id="subFila">Pedidos em análise (prazo de 48 horas) e licenças por entregar.</p></div>
                                     <button type="button" class="op-link" data-go="licencas">Ver todas<svg class="ic"><use href="#i-arrow"/></svg></button>
                                 </div>
                                 <div class="op-table-wrap">
@@ -215,7 +215,7 @@
                 <!-- ============ LICENÇAS ============ -->
                 <section class="op-tab" data-tab-panel="licencas" hidden>
                     <div class="op-page-head op-page-head-acoes">
-                        <div><h1>Licenças</h1><p id="subLicencas">Cada licença atribui uma rota a uma viatura. Regista-se, prepara-se e, quando fica pronta, o transportador é notificado para a levantar.</p></div>
+                        <div><h1>Licenças</h1><p id="subLicencas">Cada licença atribui uma rota a uma viatura. Regista-se o pedido e, com o parecer do Chefe do DTS e o despacho do Director, regista-se a aprovação (até 48 horas); depois imprime-se e o transportador é notificado para a levantar.</p></div>
                         <div class="op-head-btns" data-cadastro>
                             <button type="button" class="op-btn op-btn-line" data-acao="licenca-livro"><svg class="ic"><use href="#i-book"/></svg>Licença dos livros</button>
                             <button type="button" class="op-btn op-btn-gold" data-acao="nova-atribuicao"><svg class="ic"><use href="#i-plus"/></svg>Registar licença</button>
@@ -224,12 +224,14 @@
                     <div class="op-toolbar">
                         <div class="op-chips" id="chipsLicencas">
                             <button type="button" class="op-chip is-on" data-fl="todas">Todas <b id="clTodas">0</b></button>
-                            <button type="button" class="op-chip" data-fl="preparacao">Em preparação <b id="clPreparacao">0</b></button>
+                            <button type="button" class="op-chip" data-fl="preparacao">Em análise <b id="clPreparacao">0</b></button>
+                            <button type="button" class="op-chip" data-fl="atrasadas">Fora das 48 h <b id="clAtrasadas">0</b></button>
+                            <button type="button" class="op-chip" data-fl="autorizadas">Autorizadas <b id="clAutorizadas">0</b></button>
                             <button type="button" class="op-chip" data-fl="disponiveis">Por levantar <b id="clDisponiveis">0</b></button>
                             <button type="button" class="op-chip" data-fl="validas">Válidas <b id="clValidas">0</b></button>
                             <button type="button" class="op-chip" data-fl="expirar">A expirar <b id="clExpirar">0</b></button>
                             <button type="button" class="op-chip" data-fl="expiradas">Expiradas <b id="clExpiradas">0</b></button>
-                            <button type="button" class="op-chip" data-fl="historico">Renovadas / anuladas <b id="clHistorico">0</b></button>
+                            <button type="button" class="op-chip" data-fl="historico">Renovadas / anuladas / indeferidas <b id="clHistorico">0</b></button>
                         </div>
                     </div>
                     <div class="op-toolbar">
@@ -294,11 +296,41 @@
                     <div class="op-page-head"><h1>Relatórios</h1><p>Escolha o relatório e carregue em <b>Baixar PDF</b>. O ficheiro fica na pasta <b>Transferências</b> do computador, pronto para imprimir ou enviar. Cada relatório leva o cabeçalho da DPTC, a data e o nome de quem o emitiu.</p></div>
 
                     <section class="op-card op-rel-pdf">
-                        <h2 class="op-rel-grupo"><span>1</span>Resumo para a Direcção</h2>
+                        <h2 class="op-rel-grupo"><span>1</span>Relatórios para a Direcção</h2>
+                        <div class="op-rel-periodo">
+                            <label>De <input type="date" id="relDe"></label>
+                            <label>Até <input type="date" id="relAte"></label>
+                            <span>Período dos relatórios de passageiros e carga, licenças emitidas e prazo (por omissão: do início do ano até hoje).</span>
+                        </div>
                         <div class="op-rel-lista">
                             <div class="op-rel-linha">
+                                <span class="op-rel-ico"><svg class="ic"><use href="#i-users"/></svg></span>
+                                <div class="op-rel-txt"><strong>Passageiros e carga transportados</strong><span>Capacidade autorizada: lugares de passageiros e toneladas de carga das viaturas licenciadas, por tipo de licença, por rota e mês a mês no período.</span></div>
+                                <button type="button" class="op-btn op-btn-gold op-btn-lg" data-relatorio="capacidade" data-rel-periodo="1"><svg class="ic"><use href="#i-download"/></svg>Baixar PDF</button>
+                            </div>
+                            <div class="op-rel-linha">
+                                <span class="op-rel-ico"><svg class="ic"><use href="#i-truck"/></svg></span>
+                                <div class="op-rel-txt"><strong>Veículos licenciados</strong><span>Cada viatura com o transportador, lotação ou carga, inspecção, seguro e a licença e rota que tem.</span></div>
+                                <button type="button" class="op-btn op-btn-gold op-btn-lg" data-relatorio="veiculos"><svg class="ic"><use href="#i-download"/></svg>Baixar PDF</button>
+                            </div>
+                            <div class="op-rel-linha">
+                                <span class="op-rel-ico"><svg class="ic"><use href="#i-map"/></svg></span>
+                                <div class="op-rel-txt"><strong>Gestão de rotas</strong><span>Percurso, distância, condições da via, viaturas licenciadas em cada rota e limite.</span></div>
+                                <button type="button" class="op-btn op-btn-gold op-btn-lg" data-relatorio="rotas"><svg class="ic"><use href="#i-download"/></svg>Baixar PDF</button>
+                            </div>
+                            <div class="op-rel-linha">
+                                <span class="op-rel-ico"><svg class="ic"><use href="#i-file"/></svg></span>
+                                <div class="op-rel-txt"><strong>Licenças emitidas</strong><span>Licenças autorizadas pelo Director no período: novas, renovações e dos livros, por tipo.</span></div>
+                                <button type="button" class="op-btn op-btn-gold op-btn-lg" data-relatorio="emitidas" data-rel-periodo="1"><svg class="ic"><use href="#i-download"/></svg>Baixar PDF</button>
+                            </div>
+                            <div class="op-rel-linha">
+                                <span class="op-rel-ico"><svg class="ic"><use href="#i-clock"/></svg></span>
+                                <div class="op-rel-txt"><strong>Cumprimento do prazo de 48 horas</strong><span>Pedidos em análise, pedidos decididos dentro e fora do prazo e tempo médio até à decisão.</span></div>
+                                <button type="button" class="op-btn op-btn-gold op-btn-lg" data-relatorio="prazo" data-rel-periodo="1"><svg class="ic"><use href="#i-download"/></svg>Baixar PDF</button>
+                            </div>
+                            <div class="op-rel-linha">
                                 <span class="op-rel-ico"><svg class="ic"><use href="#i-chart"/></svg></span>
-                                <div class="op-rel-txt"><strong>Relatório geral do licenciamento</strong><span>Totais de transportadores, viaturas e licenças; licenças por estado e por tipo; ocupação das rotas; licenças emitidas e renovadas mês a mês (com o ano anterior); licenças a terminar e viaturas com inspecção ou seguro a vencer.</span></div>
+                                <div class="op-rel-txt"><strong>Relatório geral do licenciamento</strong><span>Totais, licenças por estado e por tipo, capacidade autorizada, ocupação das rotas, licenças por mês, licenças a terminar e viaturas com documentos a vencer.</span></div>
                                 <button type="button" class="op-btn op-btn-gold op-btn-lg" data-relatorio="geral"><svg class="ic"><use href="#i-download"/></svg>Baixar PDF</button>
                             </div>
                         </div>
@@ -321,14 +353,9 @@
                                 <button type="button" class="op-btn op-btn-gold op-btn-lg" data-relatorio="transportadores"><svg class="ic"><use href="#i-download"/></svg>Baixar PDF</button>
                             </div>
                             <div class="op-rel-linha">
-                                <span class="op-rel-ico"><svg class="ic"><use href="#i-truck"/></svg></span>
-                                <div class="op-rel-txt"><strong>Viaturas</strong><span>Matrícula, tipo, marca e modelo, transportador, lotação ou carga, inspecção, seguro e licença.</span></div>
-                                <button type="button" class="op-btn op-btn-gold op-btn-lg" data-relatorio="veiculos"><svg class="ic"><use href="#i-download"/></svg>Baixar PDF</button>
-                            </div>
-                            <div class="op-rel-linha">
-                                <span class="op-rel-ico"><svg class="ic"><use href="#i-map"/></svg></span>
-                                <div class="op-rel-txt"><strong>Rotas e ocupação</strong><span>Percurso, distância, condições da via, viaturas licenciadas em cada rota e limite.</span></div>
-                                <button type="button" class="op-btn op-btn-gold op-btn-lg" data-relatorio="rotas"><svg class="ic"><use href="#i-download"/></svg>Baixar PDF</button>
+                                <span class="op-rel-ico"><svg class="ic"><use href="#i-clock"/></svg></span>
+                                <div class="op-rel-txt"><strong>Pedidos em aprovação</strong><span>Pedidos em análise que aguardam a aprovação (parecer do Chefe do DTS e despacho do Director).</span></div>
+                                <button type="button" class="op-btn op-btn-gold op-btn-lg" data-relatorio="licencas" data-rel-estado="aprovacao"><svg class="ic"><use href="#i-download"/></svg>Baixar PDF</button>
                             </div>
                         </div>
 
@@ -407,9 +434,9 @@
 
     <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-    <script src="voltar.js?v=2.3"></script>
-    <script src="auth.js?v=2.3"></script>
-    <script src="tabelas.js?v=2.3"></script>
-    <script src="admin.js?v=2.3"></script>
+    <script src="voltar.js?v=2.6"></script>
+    <script src="auth.js?v=2.6"></script>
+    <script src="tabelas.js?v=2.6"></script>
+    <script src="admin.js?v=2.6"></script>
 </body>
 </html>

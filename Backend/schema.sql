@@ -93,7 +93,9 @@ CREATE TABLE IF NOT EXISTS rotas (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 5. LICENÇAS / ATRIBUIÇÃO DE ROTAS — uma licença = um veículo de um transportador autorizado numa rota
---    EM_PREPARACAO → DISPONIVEL (o transportador é avisado) → ENTREGUE → EXPIRADA (automático)
+--    EM_PREPARACAO (em análise) → aprovação (parecer do Chefe do DTS + despacho do Director, num só registo) → AUTORIZADA
+--    → DISPONIVEL (o transportador é avisado) → ENTREGUE → EXPIRADA (automático). Prazo: 48 horas até à decisão.
+--    INDEFERIDA: pedido não autorizado, com motivo
 --    RENOVADA: substituída por uma renovação, que mantém o número   |   ANULADA: revogada pela DPTC, com motivo
 --    Licenças dos livros (origem = LIVRO) entram como ENTREGUE (ou EXPIRADA) com o número que já têm.
 CREATE TABLE IF NOT EXISTS licencas (
@@ -105,13 +107,13 @@ CREATE TABLE IF NOT EXISTS licencas (
     tipo_licenca     VARCHAR(100) NOT NULL,                           -- Transporte de Passageiros | Transporte de Cargas | Autorização de Trabalhadores | Transporte Ocasional
     tipo_pedido      VARCHAR(15)  NOT NULL DEFAULT 'INICIAL',         -- INICIAL | PRORROGACAO (renovação: mantém o número oficial)
     origem           VARCHAR(10)  NOT NULL DEFAULT 'SISTEMA',         -- SISTEMA | LIVRO (registada a partir dos livros da DPTC)
-    estado           VARCHAR(20)  NOT NULL DEFAULT 'EM_PREPARACAO',   -- EM_PREPARACAO · DISPONIVEL · ENTREGUE · EXPIRADA · RENOVADA · ANULADA
+    estado           VARCHAR(20)  NOT NULL DEFAULT 'EM_PREPARACAO',   -- EM_PREPARACAO · AUTORIZADA · DISPONIVEL · ENTREGUE · EXPIRADA · RENOVADA · INDEFERIDA · ANULADA
     observacoes      TEXT NULL,                                       -- notas do funcionário ao registar
     parecer_texto    TEXT NULL,                                       -- despacho / motivo da recusa ou anulação
     registado_por    INT NULL,
     data_pedido      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    prazo_limite     DATETIME NULL,                                   -- (versões anteriores)
-    data_despacho    DATE NULL,
+    prazo_limite     DATETIME NULL,                                   -- registo + 48 horas (prazo máximo do licenciamento)
+    data_despacho    DATE NULL,                                       -- data do despacho do Director
     director_id      INT NULL,
     director_nome    VARCHAR(150) NULL,                               -- quem assina a licença
     data_disponivel  DATETIME NULL,                                   -- ficou pronta para levantar (transportador notificado)
@@ -121,6 +123,13 @@ CREATE TABLE IF NOT EXISTS licencas (
     validade         DATE NULL,
     numero_oficial   VARCHAR(40)  NULL,                               -- ex.: 0123/INIC./DPTC-CD/2026 (mantém-se nas prorrogações)
     dados_ocasional  TEXT NULL,                                       -- JSON: dados da credencial da licença Ocasional
+    parecer_chefe    TEXT NULL,                                       -- parecer do Chefe do Departamento dos Transportes e Segurança
+    parecer_por      INT NULL,                                        -- quem registou o parecer
+    parecer_em       DATETIME NULL,
+    despacho_texto   TEXT NULL,                                       -- despacho do Director Provincial (autoriza ou indefere)
+    despacho_por     INT NULL,                                        -- funcionário que registou o despacho
+    despacho_em      DATETIME NULL,
+    concluido_em     DATETIME NULL,                                   -- decisão final (autorizada ou indeferida): mede o prazo de 48 horas
     notificado_em    DATETIME NULL,
     aviso_expiracao_em DATETIME NULL,
     KEY idx_licencas_estado (estado),

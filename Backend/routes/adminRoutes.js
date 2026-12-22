@@ -36,15 +36,21 @@ function registar(app, ctx) {
                         t.nome AS transportador_nome, t.distrito, v.matricula, r.codigo AS rota_codigo, r.origem AS rota_origem, r.destino AS rota_destino, r.limite_veiculos
                  FROM licencas l LEFT JOIN transportadores t ON t.id = l.transportador_id LEFT JOIN veiculos v ON v.id = l.veiculo_id LEFT JOIN rotas r ON r.id = l.rota_id`;
             let lics;
-            try { [lics] = await db.execute(sqlLics(', l.prazo_limite')); }
+            try { [lics] = await db.execute(sqlLics(', l.prazo_limite, l.data_pedido, l.origem')); }
             catch (e) { console.error('[AVISO] Estatísticas: licenças sem prazo_limite —', e.message); [lics] = await db.execute(sqlLics('')); }
             const porEstado = {}, porTipo = {}, porDistrito = {}, porRota = new Map();
-            let validas = 0, emPreparacao = 0, disponiveis = 0, entregues = 0;
+            let validas = 0, emPreparacao = 0, autorizadas = 0, indeferidas = 0, disponiveis = 0, entregues = 0, foraPrazo = 0;
+            const PRAZO_MS = require('../rules').PRAZO_HORAS * 36e5;
             const aExpirar = [];
             for (const l of lics) {
                 const e = estadoEfetivo(l);
                 porEstado[e] = (porEstado[e] || 0) + 1;
-                if (e === 'EM_PREPARACAO') emPreparacao++; else if (e === 'DISPONIVEL') disponiveis++; else if (e === 'ENTREGUE') entregues++;
+                if (e === 'EM_PREPARACAO') emPreparacao++; else if (e === 'AUTORIZADA') autorizadas++;
+                else if (e === 'INDEFERIDA') indeferidas++; else if (e === 'DISPONIVEL') disponiveis++; else if (e === 'ENTREGUE') entregues++;
+                if (e === 'EM_PREPARACAO' && l.origem !== 'LIVRO') {
+                    const lim = l.prazo_limite ? new Date(String(l.prazo_limite).replace(' ', 'T')) : (l.data_pedido ? new Date(new Date(String(l.data_pedido).replace(' ', 'T')).getTime() + PRAZO_MS) : null);
+                    if (lim && !Number.isNaN(lim.getTime()) && lim.getTime() < Date.now()) foraPrazo++;
+                }
                 if (ESTADOS_VIGENTES.includes(e)) {
                     validas++;
                     porTipo[l.tipo_licenca] = (porTipo[l.tipo_licenca] || 0) + 1;
@@ -80,7 +86,7 @@ function registar(app, ctx) {
                 ano, porMes,
                 transportadores: Number(tr[0].total), transportadoresAtivos: Number(tr[0].ativos || 0),
                 veiculos: Number(ve[0].total), rotas: Number(ro[0].total), rotasAtivas: Number(ro[0].ativas || 0),
-                licencasTotal: lics.length, licencasValidas: validas, emPreparacao, disponiveis, entregues,
+                licencasTotal: lics.length, licencasValidas: validas, emPreparacao, autorizadas, indeferidas, foraPrazo, disponiveis, entregues,
                 licencasPorEstado: porEstado, licencasPorTipo: porTipo,
                 licencasPorDistrito: porDistrito,
                 transportadoresPorDistrito: Object.fromEntries(porDistritoT.map((r) => [r.distrito, Number(r.total)])),

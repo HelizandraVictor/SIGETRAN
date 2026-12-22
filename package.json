@@ -1,6 +1,6 @@
 {
   "name": "sigetran",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "SIGETRAN - Sistema interno da DPTC Cabo Delgado: cadastro de transportadores e veículos, atribuição de rotas e emissão de licenças de transporte",
   "main": "Backend/server.js",
   "scripts": {

@@ -58,9 +58,9 @@ async function testes() {
     verificar((await J('POST', '/api/rotas', { codigo: 'R-18', origem: 'montepuez', destino: 'BALAMA' }, f)).s === 409, 'rota repetida → 409');
     verificar((await J('PATCH', `/api/rotas/${rLim}`, { estado: 'Inativa' }, d)).s === 403, 'o Director não altera rotas');
 
-    console.log('\n[Registo da licença → disponível (notifica) → entregue]');
+    console.log('\n[Registo → aprovação (parecer do Chefe do DTS + despacho do Director) → disponível (notifica) → entregue]');
     r = await J('POST', '/api/licencas', { transportadorId: tid, veiculoId: vid, rotaId: rotas[0].id, tipoLicenca: 'Transporte de Passageiros', validade: '2040-01-01' }, f);
-    verificar(r.s === 201 && r.b.estado === 'EM_PREPARACAO' && /^0001\/INIC\.\/DPTC-CD\/\d{4}$/.test(r.b.numeroOficial), 'Funcionário regista a licença (n.º oficial imediato, em preparação)', r.b); const lid = r.b.licencaId;
+    verificar(r.s === 201 && r.b.estado === 'EM_PREPARACAO' && /^0001\/INIC\.\/DPTC-CD\/\d{4}$/.test(r.b.numeroOficial), 'Funcionário regista a licença (n.º oficial imediato, em análise)', r.b); const lid = r.b.licencaId;
     {
         const lv1 = (await J('GET', `/api/licencas/${lid}`, null, f)).b;
         const esperado = (() => { const d = new Date(); d.setFullYear(d.getFullYear() + 1); return d.toISOString().slice(0, 10); })();
@@ -73,15 +73,31 @@ async function testes() {
     verificar(r.s >= 400 && /inspe/i.test(r.b.mensagem), 'inspecção expirada → recusada', [r.s, r.b]);
     verificar((await J('POST', '/api/licencas', { transportadorId: tid2, veiculoId: vid, rotaId: rotas[1].id, tipoLicenca: 'Transporte de Passageiros' }, f)).s === 400, 'veículo de outro transportador → 400');
     verificar((await J('PATCH', `/api/licencas/${lid}/estado`, { estado: 'DISPONIVEL' }, d)).s === 403, 'o Director só consulta (não altera licenças)');
-    verificar((await J('GET', `/api/licencas/${lid}/pdf`, null, f)).b > 1000, 'PDF da licença gerado');
-    const [x1, x2] = await Promise.all([J('PATCH', `/api/licencas/${lid}/estado`, { estado: 'DISPONIVEL' }, f), J('PATCH', `/api/licencas/${lid}/estado`, { estado: 'DISPONIVEL' }, f)]);
-    verificar([x1.s, x2.s].sort().join() === '200,409', 'marcar disponível em duplicado: um passa, o outro → 409', [x1.s, x2.s]);
-    verificar(/notificado por e-mail/.test((x1.s === 200 ? x1 : x2).b.mensagem), 'ao ficar disponível o transportador é notificado por e-mail', (x1.s === 200 ? x1 : x2).b);
+    {
+        const l0 = (await J('GET', `/api/licencas/${lid}`, null, f)).b;
+        const h = (new Date(String(l0.prazo_limite).replace(' ', 'T')) - Date.now()) / 36e5;
+        verificar(h > 47 && h <= 48 && l0.horas_restantes > 47 && l0.fora_prazo === false, 'o prazo de 48 horas começa no registo', [l0.prazo_limite, l0.horas_restantes]);
+    }
+    verificar((await J('GET', `/api/licencas/${lid}/pdf`, null, f)).s === 409, 'sem aprovação não se imprime a licença');
+    verificar((await J('PATCH', `/api/licencas/${lid}/estado`, { estado: 'DISPONIVEL' }, f)).s === 409, 'não se salta a aprovação');
+    r = await J('PATCH', `/api/licencas/${lid}/estado`, { estado: 'AUTORIZADA', dataDespacho: dia(1) }, f);
+    verificar(r.s === 400, 'despacho com data no futuro → 400', r.b);
+    const [x1, x2] = await Promise.all([1, 2].map(() => J('PATCH', `/api/licencas/${lid}/estado`, { estado: 'AUTORIZADA', parecer: 'Documentação conforme.', director: 'Director Provincial (teste)', despacho: 'Autorizo.' }, f)));
+    verificar([x1.s, x2.s].sort().join() === '200,409', 'aprovação em duplicado: uma passa, a outra → 409', [x1.s, x2.s]);
+    {
+        const l1 = (await J('GET', `/api/licencas/${lid}`, null, f)).b;
+        verificar(l1.estado === 'AUTORIZADA' && l1.parecer_chefe === 'Documentação conforme.' && l1.director_nome === 'Director Provincial (teste)' && l1.data_despacho === dia(0) && l1.prazo_cumprido === true && l1.horas_restantes === null,
+            'parecer, despacho e prazo cumprido ficam na licença', l1);
+    }
+    verificar((await J('GET', `/api/licencas/${lid}/pdf`, null, f)).b > 1000, 'PDF da licença autorizada gerado');
+    r = await J('PATCH', `/api/licencas/${lid}/estado`, { estado: 'DISPONIVEL' }, f);
+    verificar(r.s === 200 && /notificado por e-mail/.test(r.b.mensagem), 'ao ficar disponível o transportador é notificado por e-mail', r.b);
     r = await J('PATCH', `/api/licencas/${lid}/estado`, { estado: 'ENTREGUE', entregueA: 'Abel Muanza' }, f);
     verificar(r.s === 200, 'licença entregue (com o nome de quem levantou)', r.b);
     let det = (await J('GET', `/api/licencas/${lid}`, null, f)).b;
-    verificar(det.historico.length === 3 && det.estado === 'ENTREGUE' && det.entregue_a === 'Abel Muanza', 'histórico: registada → disponível → entregue', det.historico);
-    verificar(det.notificacoes.length === 2 && det.notificacoes.every((n) => n.estado === 'ENVIADA') && ['EM_PREPARACAO', 'DISPONIVEL'].every((t) => det.notificacoes.some((n) => n.tipo === t)), 'avisos «em preparação» e «disponível» registados na licença', det.notificacoes);
+    verificar(det.historico.length === 4 && det.estado === 'ENTREGUE' && det.entregue_a === 'Abel Muanza' && det.historico.some((h) => h.decisao === 'AUTORIZADA'),
+        'histórico: registada → autorizada → disponível → entregue', det.historico);
+    verificar(det.notificacoes.length === 2 && det.notificacoes.every((n) => n.estado === 'ENVIADA') && ['EM_PREPARACAO', 'DISPONIVEL'].every((t) => det.notificacoes.some((n) => n.tipo === t)), 'avisos «em análise» e «disponível» registados na licença', det.notificacoes);
     verificar((await J('POST', `/api/licencas/${lid}/renovar`, {}, f)).s === 409, 'renovação só nos últimos 30 dias');
 
     console.log('\n[Numeração por tipo e registos em simultâneo]');
@@ -111,6 +127,19 @@ async function testes() {
     verificar((await J('PATCH', `/api/licencas/${lb}/estado`, { estado: 'ANULADA' }, f)).s === 400, 'anular sem motivo → 400');
     verificar((await J('PATCH', `/api/licencas/${lb}/estado`, { estado: 'ANULADA', motivo: 'Pedido do titular.' }, f)).s === 200, 'Funcionário anula com motivo');
     verificar((await J('PATCH', `/api/licencas/${lb}/estado`, { estado: 'DISPONIVEL' }, f)).s === 409, 'licença anulada não volta atrás');
+
+    console.log('\n[Indeferimento]');
+    r = await J('POST', '/api/licencas', { transportadorId: tid2, veiculoId: bus, rotaId: rLim, tipoLicenca: 'Transporte de Passageiros' }, f); const li1 = r.b.licencaId;
+    verificar(r.s === 201, 'a viatura da licença anulada pode pedir de novo', r.b);
+    verificar((await J('PATCH', `/api/licencas/${li1}/estado`, { estado: 'INDEFERIDA' }, f)).s === 400, 'indeferir sem motivo → 400');
+    r = await J('PATCH', `/api/licencas/${li1}/estado`, { estado: 'INDEFERIDA', motivo: 'Viatura sem condições para a rota.', parecer: 'Parecer desfavorável.' }, f);
+    det = (await J('GET', `/api/licencas/${li1}`, null, f)).b;
+    verificar(r.s === 200 && det.estado === 'INDEFERIDA' && det.despacho_texto === 'Viatura sem condições para a rota.' && det.notificacoes.some((n) => n.tipo === 'INDEFERIDA') && det.historico.some((h) => h.decisao === 'INDEFERIDA'), 'indeferida: motivo, histórico e aviso ao transportador', det);
+    verificar((await J('GET', `/api/licencas/${li1}/pdf`, null, f)).s === 409, 'licença indeferida não se imprime');
+    verificar((await J('PATCH', `/api/licencas/${li1}/estado`, { estado: 'AUTORIZADA' }, f)).s === 409, 'indeferida não volta atrás');
+    r = await J('POST', '/api/licencas', { transportadorId: tid2, veiculoId: bus, rotaId: rLim, tipoLicenca: 'Transporte de Passageiros' }, f); const li2 = r.b.licencaId;
+    verificar(r.s === 201, 'indeferida: a viatura fica livre para um novo pedido', r.b);
+    for (const x of [li1, li2]) await J('DELETE', `/api/licencas/${x}`, null, f);
 
     console.log('\n[Licenças dos livros e renovação]');
     r = await J('POST', '/api/licencas/existente', { transportadorId: tid, veiculoId: cam, rotaId: rotas[2].id, tipoLicenca: 'Transporte de Cargas', numeroOficial: '0007/INIC./DPTC-CD/2025', dataEmissao: '2025-03-10' }, f);
@@ -192,16 +221,20 @@ async function testes() {
     verificar(r.s === 409 && r.b.precisaConfirmar && r.b.veiculos === 2, 'eliminar transportador com histórico pede confirmação', r.b);
 
     console.log('\n[Relatórios em PDF]');
-    for (const tipo of ['geral', 'licencas', 'transportadores', 'veiculos', 'rotas']) {
+    for (const tipo of ['geral', 'licencas', 'emitidas', 'capacidade', 'prazo', 'transportadores', 'veiculos', 'rotas']) {
         r = await J('GET', `/api/relatorios/pdf?tipo=${tipo}`, null, d);
         verificar(r.s === 200 && r.h.get('content-type') === 'application/pdf' && r.b > 1500, `relatório ${tipo} em PDF`, r.s);
     }
     verificar((await J('GET', '/api/relatorios/pdf?tipo=licencas&estado=validas', null, d)).s === 200, 'o Director baixa a lista de licenças válidas');
+    for (const tipo of ['capacidade', 'emitidas', 'prazo', 'rotas', 'veiculos']) {
+        r = await J('GET', `/api/relatorios/pdf?tipo=${tipo}&de=${dia(-30)}&ate=${dia(0)}`, null, f);
+        verificar(r.s === 200 && r.h.get('content-type') === 'application/pdf', `o chefe (perfil Funcionário) baixa o relatório ${tipo}`, r.s);
+    }
     verificar((await J('GET', '/api/relatorios/pdf')).s === 401, 'sem sessão não há relatório');
 
     console.log('\n[Editar e eliminar]');
     const lics = (await J('GET', '/api/licencas', null, f)).b;
-    const lv = lics.find((x) => ['EM_PREPARACAO', 'DISPONIVEL', 'ENTREGUE'].includes(x.estado));
+    const lv = lics.find((x) => ['EM_PREPARACAO', 'AUTORIZADA', 'DISPONIVEL', 'ENTREGUE'].includes(x.estado));
     r = await J('PATCH', `/api/licencas/${lv.id}`, { observacoes: 'Corrigido', assinadaPor: 'O Director Provincial' }, f);
     verificar(r.s === 200, 'edita os dados de uma licença', r.b);
     verificar((await J('GET', `/api/licencas/${lv.id}`, null, f)).b.historico.some((h) => h.decisao === 'EDITADA'), 'a edição fica no histórico da licença');

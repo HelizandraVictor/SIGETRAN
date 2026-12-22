@@ -67,7 +67,7 @@ const SELECT_VEICULO = `SELECT v.id, v.transportador_id, v.matricula, v.tipo, v.
         lv.numero_oficial AS licenca_numero, rv.codigo AS licenca_rota
     FROM veiculos v
     LEFT JOIN transportadores t ON v.transportador_id = t.id
-    LEFT JOIN (SELECT veiculo_id, MAX(id) AS id FROM licencas WHERE estado IN ('EM_PREPARACAO', 'DISPONIVEL', 'ENTREGUE') GROUP BY veiculo_id) ult ON ult.veiculo_id = v.id
+    LEFT JOIN (SELECT veiculo_id, MAX(id) AS id FROM licencas WHERE estado IN ${rules.SQL_ESTADOS_VIGENTES} GROUP BY veiculo_id) ult ON ult.veiculo_id = v.id
     LEFT JOIN licencas lv ON lv.id = ult.id
     LEFT JOIN rotas rv ON rv.id = lv.rota_id`;
 

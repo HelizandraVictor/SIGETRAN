@@ -206,7 +206,7 @@ async function migrar(db) {
         await garantirColuna(db, 'licencas', 'validade', 'DATE NULL', feitos, ['data_validade']);
         await enumParaVarchar(db, 'licencas', 'estado', "VARCHAR(20) NOT NULL DEFAULT 'EM_PREPARACAO'", feitos);
         // estados das versões anteriores (portal do operador / aprovação do Director) → estados actuais (sem aprovação)
-        await executar(db, "UPDATE licencas SET estado = 'EM_PREPARACAO' WHERE estado IN ('AGUARDA_DIRECTOR', 'RECEBIDO', 'EM_ANALISE', 'ANALISE', 'ANALISE_TECNICA', 'PARECER_EMITIDO', 'PENDENTE')", 'licencas: pendentes → EM_PREPARACAO', feitos);
+        await executar(db, "UPDATE licencas SET estado = 'EM_PREPARACAO' WHERE estado IN ('AGUARDA_DESPACHO', 'AGUARDA_DIRECTOR', 'RECEBIDO', 'EM_ANALISE', 'ANALISE', 'ANALISE_TECNICA', 'PARECER_EMITIDO', 'PENDENTE')", 'licencas: pendentes → EM_PREPARACAO', feitos);
         await executar(db, "UPDATE licencas SET estado = 'DISPONIVEL' WHERE estado IN ('APROVADA', 'APROVADO')", 'licencas: APROVADA → DISPONIVEL', feitos);
         await executar(db, "UPDATE licencas SET estado = 'ENTREGUE' WHERE estado = 'EMITIDA'", 'licencas: EMITIDA → ENTREGUE', feitos);
         await executar(db, "UPDATE licencas SET estado = 'ANULADA' WHERE estado IN ('REJEITADA', 'REJEITADO')", 'licencas: REJEITADA → ANULADA', feitos);

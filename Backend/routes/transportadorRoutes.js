@@ -78,7 +78,7 @@ function validarTransportador(b, parcial = false) {
 const SQL_LISTA = `SELECT t.id, t.nome, t.tipo_pessoa, t.nuit, t.documento_tipo, t.documento_numero, t.documentos_entregues, t.telefone, t.email, t.morada, t.distrito,
         t.numero_processo, t.observacoes, t.estado, t.criado_em,
         (SELECT COUNT(*) FROM veiculos v WHERE v.transportador_id = t.id) AS total_veiculos,
-        (SELECT COUNT(*) FROM licencas l WHERE l.transportador_id = t.id AND l.estado IN ('EM_PREPARACAO', 'DISPONIVEL', 'ENTREGUE') AND (l.validade IS NULL OR l.validade >= CURDATE())) AS licencas_validas
+        (SELECT COUNT(*) FROM licencas l WHERE l.transportador_id = t.id AND l.estado IN ${require('../rules').SQL_ESTADOS_VIGENTES} AND (l.validade IS NULL OR l.validade >= CURDATE())) AS licencas_validas
     FROM transportadores t`;
 
 function registar(app, ctx) {
