@@ -176,11 +176,13 @@ async function enviar(para, modelo, dados = {}) {
         return { enviado: true };
     } catch (err) {
         console.error('[EMAIL ERRO]', err.message);
-        return { enviado: false, motivo: `Falha no envio (${err.code || err.message}).` };
+        return { enviado: false, motivo: `Falha no envio: ${err.message}${err.code ? ` (${err.code})` : ''}`.slice(0, 250) };
     }
 }
 
 const MODELO_DE = { DISPONIVEL: 'licencaDisponivel', EM_PREPARACAO: 'licencaEmPreparacao', EXPIRA: 'licencaAExpirar', EXPIRADA: 'licencaExpirada', ANULADA: 'licencaAnulada', REDEFINICAO: 'redefinirSenha', TESTE: 'teste' };
 const notificar = (tipo, para, dados) => enviar(para, MODELO_DE[tipo] || tipo, dados);
 
-module.exports = { enviar, notificar, configurado, modelos, _definirTransporter: (t) => { injetado = t; } };
+const modo = () => !configurado() ? null : usaBrevo() ? `Brevo (remetente ${env('EMAIL_REMETENTE')})` : `SMTP (${env('SMTP_HOST', 'smtp.gmail.com')})`;
+
+module.exports = { modo, enviar, notificar, configurado, modelos, _definirTransporter: (t) => { injetado = t; } };

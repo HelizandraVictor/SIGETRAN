@@ -154,7 +154,7 @@ const PORT = process.env.PORT || 3000;
 if (require.main === module) {
     server.listen(PORT, async () => {
         console.log(`[SIGETRAN] http://localhost:${PORT}  (tempo real em ws://localhost:${PORT}/ws)`);
-        console.log(require('./services/emailService').configurado() ? '[EMAIL] SMTP configurado.' : '[EMAIL] SMTP NÃO configurado (SMTP_USER/SMTP_PASS em Backend/.env): as notificações por e-mail não serão enviadas.');
+        { const m = require('./services/emailService').modo(); console.log(m ? `[EMAIL] Envio configurado por ${m}.` : '[EMAIL] E-mail NÃO configurado (SMTP_USER/SMTP_PASS, ou BREVO_API_KEY e EMAIL_REMETENTE): as notificações não serão enviadas.'); }
         try {
             await require('./criarBase')(); // cria a base de dados na primeira instalação
             await migrar(db);
