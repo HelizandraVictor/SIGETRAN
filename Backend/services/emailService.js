@@ -115,8 +115,8 @@ const modelos = {
     }),
     // A licença foi registada e está a ser preparada: o transportador fica a saber em que ponto está
     licencaEmPreparacao: (d) => ({
-        assunto: `SIGETRAN — A sua licença está em preparação${d.numeroOficial ? ` (N.º ${d.numeroOficial})` : ''}`,
-        titulo: 'A sua licença está em preparação',
+        assunto: `SIGETRAN — O seu pedido de licença está em análise${d.numeroOficial ? ` (N.º ${d.numeroOficial})` : ''}`,
+        titulo: 'O seu pedido de licença está em análise',
         paragrafos: [`Caro(a) ${d.nome},`,
             `Recebemos o seu pedido de licença de transporte${d.renovacao ? ' (renovação)' : ''} e o pedido já está em análise na Direcção Provincial dos Transportes e Comunicações de Cabo Delgado.`,
             'Não precisa de se deslocar à DPTC neste momento. Enviar-lhe-emos uma nova mensagem assim que a licença estiver pronta para levantamento.'],

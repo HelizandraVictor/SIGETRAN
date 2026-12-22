@@ -637,7 +637,7 @@
         if (!ativos.length) { toast("Registe primeiro o transportador e a viatura.", "erro"); return; }
         abrirJanela({
             titulo: livro ? "Registar licença dos livros" : "Registar licença", largo: true,
-            sub: livro ? "Licença já emitida em papel: fica no sistema com o número e as datas originais." : "O sistema atribui o número oficial e calcula a validade. Quando a licença estiver pronta, marque-a como disponível: o transportador é notificado.",
+            sub: livro ? "Licença já emitida em papel: fica no sistema com o número e as datas originais." : "O sistema atribui o número oficial e calcula a validade. O pedido fica em análise até registar a aprovação (parecer do Chefe do DTS e despacho do Director).",
             corpo: `<form id="fLicenca" data-livro="${livro ? 1 : ""}" novalidate>
                 <div class="op-form-section"><h4>Transportador e viatura</h4><div class="op-grid op-grid-2">
                     ${campo("aTransportador", "Transportador", `<select id="aTransportador" required>${opcoes(ativos.map((t) => [t.id, `${t.nome}${t.nuit ? ` — NUIT ${t.nuit}` : ""}`]), transportador, "Escolha o transportador…")}</select>`, { obrig: true, largo: true })}
@@ -1049,7 +1049,7 @@
                 <td>${r.distancia ? `${String(r.distancia).replace(".", ",")} km` : '<span class="op-val na">—</span>'}</td>
                 <td>${esc(r.tipo)}</td>
                 <td>${cond.length ? `<small class="op-sub-ref" style="margin:0">${esc(cond.join(" · "))}</small>` : '<span class="op-val na">—</span>'}</td>
-                <td><b>${r.veiculos_licenciados}</b>${r.limite_veiculos ? ` / ${r.limite_veiculos}` : ""}${ocup !== null ? `<span class="op-bar slim" style="max-width:120px"><i class="${ocup >= 100 ? "bad" : ocup >= 80 ? "warn" : "ok"}" style="width:${ocup}%"></i></span>` : '<small class="op-sub-ref">sem limite</small>'}${r.pedidos_pendentes ? `<small class="op-sub-ref">${r.pedidos_pendentes} em preparação</small>` : ""}</td>
+                <td><b>${r.veiculos_licenciados}</b>${r.limite_veiculos ? ` / ${r.limite_veiculos}` : ""}${ocup !== null ? `<span class="op-bar slim" style="max-width:120px"><i class="${ocup >= 100 ? "bad" : ocup >= 80 ? "warn" : "ok"}" style="width:${ocup}%"></i></span>` : '<small class="op-sub-ref">sem limite</small>'}${r.pedidos_pendentes ? `<small class="op-sub-ref">${r.pedidos_pendentes} em análise</small>` : ""}</td>
                 <td><span class="op-badge ${ativa ? "ok" : r.estado === "Pendente" ? "warn" : "na"}">${esc(ativa ? "Activa" : r.estado === "Inativa" ? "Inactiva" : r.estado)}</span></td>
                 <td class="td-acoes">${acoes(acao("truck", "Viaturas licenciadas nesta rota", `data-rota-veiculos="${r.id}"`), podeCadastrar && acao("edit", "Editar", `data-editar-rota="${r.id}"`),
                     podeCadastrar && acao(ativa ? "ban" : "check", ativa ? "Desactivar" : "Activar", `data-rota-estado="${r.id}" data-novo="${ativa ? "Inativa" : "Ativa"}"`, ativa ? "" : "ok"),
